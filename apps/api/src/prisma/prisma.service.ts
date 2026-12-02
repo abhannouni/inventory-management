@@ -43,6 +43,15 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   readonly trainingOption: PrismaClient['trainingOption'];
   readonly trainingAssignment: PrismaClient['trainingAssignment'];
   readonly trainingAnswer: PrismaClient['trainingAnswer'];
+  readonly workSchedule: PrismaClient['workSchedule'];
+  readonly workSession: PrismaClient['workSession'];
+  readonly workLocation: PrismaClient['workLocation'];
+  readonly attendancePolicy: PrismaClient['attendancePolicy'];
+  readonly attendancePolicyLocation: PrismaClient['attendancePolicyLocation'];
+  readonly order: PrismaClient['order'];
+  readonly orderItem: PrismaClient['orderItem'];
+  readonly invoice: PrismaClient['invoice'];
+  readonly documentCounter: PrismaClient['documentCounter'];
 
   constructor(config: ConfigService) {
     const adapter = new PrismaPg(config.get<string>('DATABASE_URL')!);
@@ -85,6 +94,15 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
     this.trainingOption = this.client.trainingOption;
     this.trainingAssignment = this.client.trainingAssignment;
     this.trainingAnswer = this.client.trainingAnswer;
+    this.workSchedule = this.client.workSchedule;
+    this.workSession = this.client.workSession;
+    this.workLocation = this.client.workLocation;
+    this.attendancePolicy = this.client.attendancePolicy;
+    this.attendancePolicyLocation = this.client.attendancePolicyLocation;
+    this.order = this.client.order;
+    this.orderItem = this.client.orderItem;
+    this.invoice = this.client.invoice;
+    this.documentCounter = this.client.documentCounter;
   }
 
   $transaction: PrismaClient['$transaction'] = (...args: any[]) =>

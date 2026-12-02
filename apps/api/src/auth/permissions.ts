@@ -29,6 +29,7 @@ export const RESOURCES = [
   'promos',
   'price_surveys',
   'training',
+  'orders',
 ] as const;
 
 export type Resource = (typeof RESOURCES)[number];
@@ -145,6 +146,16 @@ export const PERMISSIONS: PermissionDef[] = [
   // Not included in any ROLE_PRESETS entry — only super_admin (which bypasses
   // the preset table and gets every permission) can reach the HR module.
   { code: 'hr.read', resource: 'hr', action: 'read', description: 'View HR module (super admin only)' },
+  // Working hours: `read` covers the tracking dashboard and employee details;
+  // `manage` covers assigning schedules (by role, in bulk or per employee)
+  // and entering/correcting time records. Clocking your own time in and out
+  // needs neither — like taking a training quiz, it is scoped to the caller.
+  {
+    code: 'hr.manage',
+    resource: 'hr',
+    action: 'manage',
+    description: 'Assign working hours and correct time records (super admin only)',
+  },
 
   // Promos: `read` is granted broadly below (every role sees the current
   // promo table); create/update/delete are deliberately absent from every
@@ -183,6 +194,14 @@ export const PERMISSIONS: PermissionDef[] = [
     action: 'manage',
     description: 'Create training quizzes, assign them and view results (super admin only)',
   },
+
+  // Passage de commande: orders placed for a point of sale, each with its
+  // invoice. `create` places (and so invoices) an order; `update` cancels one
+  // — orders are never edited or deleted, so the invoice history stays intact.
+  // Every action is also bounded by the POS the user may see (store-scope.ts).
+  { code: 'orders.read', resource: 'orders', action: 'read', description: 'View orders and their invoices' },
+  { code: 'orders.create', resource: 'orders', action: 'create', description: 'Place an order for a point of sale' },
+  { code: 'orders.update', resource: 'orders', action: 'update', description: 'Cancel an order' },
 ];
 
 export const PERMISSION_CODES = PERMISSIONS.map((p) => p.code);
@@ -221,6 +240,9 @@ export const ROLE_PRESETS: Record<string, string[]> = {
     ...crud('product_requests', '').map((p) => p.code),
     'promos.read',
     'price_surveys.manage',
+    'orders.read',
+    'orders.create',
+    'orders.update',
   ],
 
   // Reads consolidated data, but only for the POS the Super Admin has exposed.
@@ -240,6 +262,7 @@ export const ROLE_PRESETS: Record<string, string[]> = {
     'sell_out.read',
     'product_requests.read',
     'promos.read',
+    'orders.read',
   ],
 
   supervisor: [
@@ -276,6 +299,8 @@ export const ROLE_PRESETS: Record<string, string[]> = {
     'promos.read',
     'promos.upload_picture',
     'price_surveys.update',
+    'orders.read',
+    'orders.create',
   ],
 
   merchandiser: [

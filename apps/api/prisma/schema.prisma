@@ -116,6 +116,27 @@ enum QuizAnswerMode {
   multiple
 }
 
+/// How a work session got recorded: the employee clocking in/out themself,
+/// or an HR administrator entering/correcting it on their behalf.
+enum WorkSessionSource {
+  clock
+  manual
+}
+
+/// How a visit's store counts as a valid workplace under an attendance policy:
+/// only around the visit itself, or for the whole day the visit falls on.
+enum VisitLocationScope {
+  visit_period
+  visit_day
+}
+
+/// An order is confirmed (and invoiced) on creation; cancelling keeps it, and
+/// its invoice, on record.
+enum OrderStatus {
+  confirmed
+  cancelled
+}
+
 // ─── Models ────────────────────────────────────────────────────────────────────
 
 model Region {
@@ -168,6 +189,14 @@ model User {
   priceSurveySubmissions PriceSurveySubmission[]
   trainingQuizzesCreated TrainingQuiz[]
   trainingAssignments    TrainingAssignment[]
+  workSchedules          WorkSchedule[]  @relation("UserWorkSchedules")
+  workSchedulesAuthored  WorkSchedule[]  @relation("WorkScheduleAuthors")
+  workSessions           WorkSession[]   @relation("UserWorkSessions")
+  workSessionsEntered    WorkSession[]   @relation("WorkSessionAuthors")
+  attendancePolicy       AttendancePolicy?  @relation("UserAttendancePolicy")
+  attendancePoliciesEdited AttendancePolicy[] @relation("AttendancePolicyEditors")
+  ordersCreated          Order[]         @relation("OrderAuthors")
+  ordersCancelled        Order[]         @relation("OrderCancellers")
 
   @@index([role_id])
   @@index([is_active])
@@ -243,6 +272,7 @@ model Store {
   productRequests ProductRequest[]
   priceSurveyAssignments PriceSurveyAssignment[]
   priceSurveySubmissions PriceSurveySubmission[]
+  orders          Order[]
 
   @@index([visible_to_gm])
   @@index([is_active])
@@ -285,6 +315,7 @@ model Product {
   promoItems    PromoItem[]
   priceSurveyAssignments PriceSurveyAssignment[]
   priceSurveyItems       PriceSurveyItem[]
+  orderItems             OrderItem[]
 
   @@index([client_id])
   @@map("products")
@@ -306,6 +337,88 @@ model SellOut {
   @@index([product_id])
   @@index([store_id])
   @@map("sell_outs")
+}
+
+// ─── Passage de commande (orders & invoices) ───────────────────────────────────
+
+/// An order placed for a point of sale. Amounts are computed server-side from
+/// the lines and never edited afterwards — the invoice is a record of them.
+///
+/// `store_id` is nullable (SetNull) so deleting a POS never deletes an
+/// invoice: the invoice keeps its own snapshot of the POS details.
+model Order {
+  id              String      @id @default(uuid())
+  /// Sequential per year, e.g. `CMD-2026-00001`.
+  number          String      @unique
+  store           Store?      @relation(fields: [store_id], references: [id], onDelete: SetNull)
+  store_id        String?
+  status          OrderStatus @default(confirmed)
+  notes           String?
+  total_ht        Decimal     @db.Decimal(14, 2)
+  total_tva       Decimal     @db.Decimal(14, 2)
+  total_ttc       Decimal     @db.Decimal(14, 2)
+  created_by      User?       @relation("OrderAuthors", fields: [created_by_id], references: [id], onDelete: SetNull)
+  created_by_id   String?
+  cancelled_at    DateTime?
+  cancelled_by    User?       @relation("OrderCancellers", fields: [cancelled_by_id], references: [id], onDelete: SetNull)
+  cancelled_by_id String?
+  cancel_reason   String?
+  created_at      DateTime    @default(now())
+  updated_at      DateTime    @default(now()) @updatedAt
+
+  items   OrderItem[]
+  invoice Invoice?
+
+  @@index([store_id, created_at])
+  @@index([created_at])
+  @@map("orders")
+}
+
+/// One ordered product. Name and SKU are copied in so the invoice still reads
+/// correctly if the product is later renamed or deleted.
+model OrderItem {
+  id           String   @id @default(uuid())
+  order        Order    @relation(fields: [order_id], references: [id], onDelete: Cascade)
+  order_id     String
+  product      Product? @relation(fields: [product_id], references: [id], onDelete: SetNull)
+  product_id   String?
+  product_name String
+  product_sku  String
+  position     Int
+  quantity     Int
+  /// Price HT per unit, as agreed when ordering.
+  unit_price   Decimal  @db.Decimal(12, 2)
+  /// TVA percentage, e.g. 20.00.
+  tva_rate     Decimal  @db.Decimal(5, 2)
+  total_ht     Decimal  @db.Decimal(14, 2)
+  tva_amount   Decimal  @db.Decimal(14, 2)
+  total_ttc    Decimal  @db.Decimal(14, 2)
+
+  @@index([order_id])
+  @@index([product_id])
+  @@map("order_items")
+}
+
+/// The invoice (facture) of exactly one order, issued when it is confirmed.
+model Invoice {
+  id             String   @id @default(uuid())
+  /// Sequential per year, e.g. `FAC-2026-00001`.
+  number         String   @unique
+  order          Order    @relation(fields: [order_id], references: [id], onDelete: Cascade)
+  order_id       String   @unique
+  /// The POS as it was when invoiced: name, brand, address, city, postal code, region.
+  store_snapshot Json
+  issued_at      DateTime @default(now())
+
+  @@map("invoices")
+}
+
+/// Atomic counters behind sequential document numbers (`order:2026`, `invoice:2026`).
+model DocumentCounter {
+  key   String @id
+  value Int    @default(0)
+
+  @@map("document_counters")
 }
 
 // Per-store quantity limit for a product
@@ -661,6 +774,132 @@ model TrainingAnswer {
   @@map("training_answers")
 }
 
+// ─── HR: working hours ─────────────────────────────────────────────────────────
+
+/// One version of a weekly working-hours schedule, owned by either a role (its
+/// default) or a single user (a personal override) — exactly one of `role_id`
+/// / `user_id` is set, enforced by a CHECK constraint in the migration.
+///
+/// Rows are append-only: every assignment writes a new version with the day it
+/// takes effect, and the schedule in force on a date is the latest version
+/// whose `effective_from` is on or before it. That keeps past days measured
+/// against the hours that applied back then, and doubles as the change history.
+///
+/// A user's effective schedule is their own latest version, unless that version
+/// has `days = null` ("follow my role"), in which case the role's applies.
+model WorkSchedule {
+  id             String    @id @default(uuid())
+  role           Role?     @relation(fields: [role_id], references: [id], onDelete: Cascade)
+  role_id        String?
+  user           User?     @relation("UserWorkSchedules", fields: [user_id], references: [id], onDelete: Cascade)
+  user_id        String?
+  /// Seven entries, Monday first; each is `{ start: "HH:mm", end: "HH:mm",
+  /// break_minutes }` or null for a day off. Null as a whole means "no schedule"
+  /// on a role row and "follow the role default" on a user row.
+  days           Json?
+  effective_from DateTime  @db.Date
+  note           String?
+  created_by     User?     @relation("WorkScheduleAuthors", fields: [created_by_id], references: [id], onDelete: SetNull)
+  created_by_id  String?
+  created_at     DateTime  @default(now())
+
+  @@index([user_id, effective_from])
+  @@index([role_id, effective_from])
+  @@map("work_schedules")
+}
+
+/// A stretch of recorded working time. `clock_out = null` means the employee
+/// is working right now — the service keeps at most one open session per user.
+model WorkSession {
+  id            String            @id @default(uuid())
+  user          User              @relation("UserWorkSessions", fields: [user_id], references: [id], onDelete: Cascade)
+  user_id       String
+  clock_in      DateTime
+  clock_out     DateTime?
+  source        WorkSessionSource @default(clock)
+  /// Device position when clocking in / out — null when the browser gave none
+  /// (permission denied, no fix) and on HR-entered records.
+  clock_in_lat  Decimal?          @db.Decimal(10, 7)
+  clock_in_lng  Decimal?          @db.Decimal(10, 7)
+  clock_out_lat Decimal?          @db.Decimal(10, 7)
+  clock_out_lng Decimal?          @db.Decimal(10, 7)
+  note          String?
+  /// The HR administrator who entered or last corrected it; null for self clock-ins.
+  created_by    User?             @relation("WorkSessionAuthors", fields: [created_by_id], references: [id], onDelete: SetNull)
+  created_by_id String?
+  created_at    DateTime          @default(now())
+  updated_at    DateTime          @default(now()) @updatedAt
+
+  @@index([user_id, clock_in])
+  @@index([clock_out])
+  @@map("work_sessions")
+}
+
+/// A fixed place employees may work from — an agency, office, depot.
+model WorkLocation {
+  id            String   @id @default(uuid())
+  name          String
+  address       String?
+  latitude      Decimal  @db.Decimal(10, 7)
+  longitude     Decimal  @db.Decimal(10, 7)
+  /// How close a clock-in/out must be to count as "at" this place.
+  radius_meters Int      @default(150)
+  is_active     Boolean  @default(true)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @default(now()) @updatedAt
+
+  policies AttendancePolicyLocation[]
+
+  @@map("work_locations")
+}
+
+/// Where one employee's working time counts as being at work. Configured per
+/// user — never derived from their role — so two merchandisers (or an office
+/// worker who also visits stores) can follow different rules. No row, or
+/// `enabled = false`, means their time is not location-checked at all.
+model AttendancePolicy {
+  id                    String             @id @default(uuid())
+  user                  User               @relation("UserAttendancePolicy", fields: [user_id], references: [id], onDelete: Cascade)
+  user_id               String             @unique
+  enabled               Boolean            @default(true)
+  /// The fixed work locations listed in `locations` are valid.
+  allow_work_locations  Boolean            @default(true)
+  /// The store of one of their visits is valid — see `visit_scope`.
+  allow_visit_stores    Boolean            @default(false)
+  /// Any store they are assigned to (user_stores) is valid, visit or not.
+  allow_assigned_stores Boolean            @default(false)
+  visit_scope           VisitLocationScope @default(visit_period)
+  /// With `visit_period`: how long before check-in / after check-out the
+  /// store still counts (travel, parking, clocking in on arrival).
+  visit_margin_minutes  Int                @default(30)
+  /// Radius around a store's coordinates (work locations carry their own).
+  store_radius_meters   Int                @default(150)
+  /// Whether time clocked away from every valid place still counts as worked.
+  count_off_site        Boolean            @default(false)
+  /// Whether time with no recorded position (GPS refused or unavailable) counts.
+  count_unverified      Boolean            @default(true)
+  note                  String?
+  updated_by            User?              @relation("AttendancePolicyEditors", fields: [updated_by_id], references: [id], onDelete: SetNull)
+  updated_by_id         String?
+  created_at            DateTime           @default(now())
+  updated_at            DateTime           @default(now()) @updatedAt
+
+  locations AttendancePolicyLocation[]
+
+  @@map("attendance_policies")
+}
+
+model AttendancePolicyLocation {
+  policy      AttendancePolicy @relation(fields: [policy_id], references: [id], onDelete: Cascade)
+  policy_id   String
+  location    WorkLocation     @relation(fields: [location_id], references: [id], onDelete: Cascade)
+  location_id String
+
+  @@id([policy_id, location_id])
+  @@index([location_id])
+  @@map("attendance_policy_locations")
+}
+
 // ─── Price Surveys (Relevé de Prix) ────────────────────────────────────────────
 
 /// The persistent list of products a given (user, store) pair must survey.
@@ -742,9 +981,10 @@ model Role {
   created_at  DateTime @default(now())
   updated_at  DateTime @default(now()) @updatedAt
 
-  users       User[]
-  permissions RolePermission[]
-  dashboards  Dashboard[]
+  users         User[]
+  permissions   RolePermission[]
+  dashboards    Dashboard[]
+  workSchedules WorkSchedule[]
 
   @@map("roles")
 }

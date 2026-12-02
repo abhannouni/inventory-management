@@ -31,7 +31,8 @@
     "set_visibility": "Set visibility",
     "change_status": "Change status",
     "view_audit_log": "View audit log",
-    "upload_picture": "Upload promo shelf photo"
+    "upload_picture": "Upload promo shelf photo",
+    "manage": "Manage"
   },
   "resources": {
     "users": "Users",
@@ -54,7 +55,8 @@
     "hr": "HR",
     "product_requests": "Marketing",
     "promos": "Promos",
-    "training": "Training"
+    "training": "Training",
+    "orders": "Orders"
   },
   "matrix": {
     "superAdminLocked": "The Super Administrator always holds every permission. This role cannot be edited — it is what guarantees you can never be locked out of the platform.",

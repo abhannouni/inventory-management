@@ -31,7 +31,8 @@
     "set_visibility": "Définir la visibilité",
     "change_status": "Changer le statut",
     "view_audit_log": "Consulter le journal d'audit",
-    "upload_picture": "Ajouter une photo de rayon promo"
+    "upload_picture": "Ajouter une photo de rayon promo",
+    "manage": "Gérer"
   },
   "resources": {
     "users": "Utilisateurs",
@@ -54,7 +55,8 @@
     "hr": "RH",
     "product_requests": "Marketing",
     "promos": "Promos",
-    "training": "Formation"
+    "training": "Formation",
+    "orders": "Passage de commande"
   },
   "matrix": {
     "superAdminLocked": "Le super administrateur détient toujours toutes les permissions. Ce rôle n'est pas modifiable — c'est ce qui garantit que vous ne pourrez jamais être exclu de la plateforme.",

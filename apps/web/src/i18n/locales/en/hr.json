@@ -1,0 +1,499 @@
+{
+  "title": "Working hours",
+  "subtitle": "Assign working hours and follow the time every employee records",
+  "tabs": {
+    "tracking": "Tracking",
+    "schedules": "Schedules",
+    "locations": "Locations"
+  },
+  "status": {
+    "working": "Working now",
+    "completed": {
+      "label": "Completed",
+      "hint": "Green — worked at least the assigned hours"
+    },
+    "short": {
+      "label": "Slightly short",
+      "hint": "Orange — up to 15 minutes below the assigned hours"
+    },
+    "missing": {
+      "label": "Missing hours",
+      "hint": "Red — more than 15 minutes below the assigned hours"
+    },
+    "in_progress": {
+      "label": "In progress",
+      "hint": "Blue — clocked in now, or the shift is still running"
+    },
+    "not_started": {
+      "label": "Not started",
+      "hint": "Gray — the shift hasn't ended and no time is recorded yet"
+    },
+    "no_schedule": {
+      "label": "No schedule",
+      "hint": "Gray — no working hours are assigned for this day"
+    }
+  },
+  "source": {
+    "role": "Role default",
+    "custom": "Custom",
+    "none": "No schedule"
+  },
+  "schedule": {
+    "dayOff": "Day off",
+    "breakShort": "{{minutes}} min break",
+    "none": "No schedule"
+  },
+  "editor": {
+    "presets": "Quick fill:",
+    "preset": {
+      "weekdays": "Mon–Fri 9:00–18:00",
+      "weekdaysSaturday": "Mon–Fri + Saturday morning",
+      "sixDays": "Mon–Sat 8:30–16:30"
+    },
+    "copyFirst": "Copy first day to all",
+    "copyFirstHint": "Give every working day the same hours as the first one",
+    "start": "Start",
+    "end": "End",
+    "break": "Break",
+    "noBreak": "No break",
+    "breakOption": "{{minutes}} min break",
+    "weeklyTotal": "Weekly total",
+    "errors": {
+      "required": "Enter a start and an end time",
+      "endBeforeStart": "The end must be after the start",
+      "breakTooLong": "The break is longer than the shift"
+    }
+  },
+  "assign": {
+    "title_one": "Assign hours to {{count}} employee",
+    "title_other": "Assign hours to {{count}} employees",
+    "titleOne": "Working hours — {{name}}",
+    "appliesTo_one": "Applies to {{count}} employee",
+    "appliesTo_other": "Applies to {{count}} employees",
+    "modeLabel": "What to assign",
+    "mode": {
+      "custom": {
+        "label": "Custom hours",
+        "hint": "Set specific hours for each day"
+      },
+      "role_default": {
+        "label": "Role default",
+        "hint": "Follow the default hours of their role"
+      },
+      "none": {
+        "label": "No schedule",
+        "hint": "No working hours are expected"
+      }
+    },
+    "effectiveFrom": "Effective from",
+    "effectiveHint": "Past days keep the hours that applied at the time.",
+    "note": "Note (optional)",
+    "notePlaceholder": "e.g. Summer hours",
+    "review": "Review changes",
+    "confirmTitle_one": "Confirm the new hours for {{count}} employee",
+    "confirmTitle_other": "Confirm the new hours for {{count}} employees",
+    "effectiveOn": "from {{date}}",
+    "weekly": "{{hours}} / week",
+    "replacesCustom_one": "{{count}} employee currently has custom hours — they will be replaced.",
+    "replacesCustom_other": "{{count}} employees currently have custom hours — they will be replaced.",
+    "currentWeekly": "Current / week",
+    "newWeekly": "New / week",
+    "apply_one": "Apply to {{count}} employee",
+    "apply_other": "Apply to {{count}} employees",
+    "success_one": "Working hours updated for {{count}} employee",
+    "success_other": "Working hours updated for {{count}} employees"
+  },
+  "errors": {
+    "saveFailed": "Could not save the changes"
+  },
+  "table": {
+    "employee": "Employee",
+    "role": "Role",
+    "roleRegion": "Role / region",
+    "schedule": "Schedule",
+    "week": "Week",
+    "assigned": "Assigned",
+    "worked": "Worked",
+    "remaining": "Remaining",
+    "overtime": "Overtime",
+    "status": "Status"
+  },
+  "roles": {
+    "title": "Default hours by role",
+    "subtitle": "Every employee follows their role's default unless they have custom hours.",
+    "employees_one": "{{count}} employee",
+    "employees_other": "{{count}} employees",
+    "customCount_one": "{{count}} with custom hours",
+    "customCount_other": "{{count}} with custom hours",
+    "perWeek": "per week",
+    "noDefault": "No default hours yet",
+    "upcoming": "Changes on {{date}} → {{hours}}",
+    "edit": "Edit default",
+    "set": "Set default hours",
+    "resetAll": "Reset everyone to default",
+    "resetAllHint": "Remove custom hours so every employee in this role follows the default",
+    "editTitle": "Default hours — {{role}}",
+    "appliesTo_one": "Applies automatically to {{count}} employee following this role.",
+    "appliesTo_other": "Applies automatically to {{count}} employees following this role.",
+    "customKept_one": "{{count}} employee with custom hours keeps them.",
+    "customKept_other": "{{count}} employees with custom hours keep them.",
+    "saved": "Default hours saved",
+    "removed": "Default hours removed",
+    "remove": "Remove default",
+    "removeConfirm_one": "{{count}} employee will be left without a schedule. Click again to confirm.",
+    "removeConfirm_other": "{{count}} employees will be left without a schedule. Click again to confirm.",
+    "removeConfirmButton": "Confirm removal"
+  },
+  "employees": {
+    "title": "Employee schedules",
+    "subtitle": "Select employees to assign hours in bulk, or edit one at a time.",
+    "assignAllMatching_one": "Assign hours to the {{count}} shown",
+    "assignAllMatching_other": "Assign hours to all {{count}} shown",
+    "empty": "No employees match these filters",
+    "changesOn": "Changes on {{date}}"
+  },
+  "filters": {
+    "search": "Search by name or email…",
+    "allRoles": "All roles",
+    "allRegions": "All regions",
+    "allTeams": "All teams",
+    "allSources": "All schedule types",
+    "allStatuses": "All statuses"
+  },
+  "bulk": {
+    "label": "Bulk actions",
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected",
+    "selectAllMatching_one": "Select the {{count}} matching employee",
+    "selectAllMatching_other": "Select all {{count}} matching employees",
+    "selectOne": "Select {{name}}",
+    "assign": "Assign hours",
+    "useRoleDefault": "Use role default",
+    "clear": "Clear selection"
+  },
+  "actions": {
+    "details": "Details",
+    "editSchedule": "Edit schedule",
+    "calculate": "Calculate hours",
+    "locationRules": "Location rules"
+  },
+  "review": {
+    "label": "Clock-out missing",
+    "hint": "A time record was never clocked out. Open the employee to correct it."
+  },
+  "date": {
+    "label": "Day",
+    "previous": "Previous day",
+    "next": "Next day",
+    "today": "Today",
+    "updatedAt": "Updated {{time}} · refreshes every minute",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "thisWeek": "This week"
+  },
+  "kpi": {
+    "total": "Employees",
+    "completed": "Completed",
+    "below": "Below hours",
+    "belowHint": "{{short}} slightly short · {{missing}} missing",
+    "working": "Working now",
+    "noSchedule": "No schedule",
+    "hours": "Worked / assigned",
+    "hoursHint": "{{pct}}% of assigned hours"
+  },
+  "legend": {
+    "label": "Filter by status"
+  },
+  "tracking": {
+    "empty": "No employees match these filters"
+  },
+  "records": {
+    "add": "Add time",
+    "addTitle": "Add a time record",
+    "editTitle": "Correct a time record",
+    "clockIn": "Clock-in",
+    "clockOut": "Clock-out",
+    "clockOutHint": "Leave empty if they are still working.",
+    "note": "Note (optional)",
+    "notePlaceholder": "e.g. Forgot to clock out",
+    "duration": "Duration: {{hours}}",
+    "created": "Time record added",
+    "updated": "Time record corrected",
+    "deleted": "Time record deleted",
+    "deleteTitle": "Delete time record",
+    "deleteMessage": "This time will no longer count toward the employee's hours.",
+    "now": "now",
+    "manual": "HR",
+    "errors": {
+      "clockInRequired": "Enter the clock-in time",
+      "outBeforeIn": "The clock-out must be after the clock-in"
+    }
+  },
+  "detail": {
+    "supervisor": "Team of {{name}}",
+    "assignedWeek": "Assigned this week",
+    "workedWeek": "Worked this week",
+    "daily": "Day by day",
+    "day": "Day",
+    "currentSchedule": "Current schedule",
+    "noSchedule": "No working hours assigned.",
+    "roleDefaultIs": "Their role's default is {{hours}} / week.",
+    "roleHasNoDefault": "Their role has no default hours."
+  },
+  "history": {
+    "title": "Schedule history",
+    "empty": "No schedule changes yet",
+    "kind": {
+      "custom": "Custom hours assigned",
+      "none": "Set to no schedule",
+      "role_default": "Reset to role default",
+      "role_schedule": "Role default updated",
+      "removed": "Role default removed"
+    },
+    "current": "Current",
+    "upcoming": "Upcoming",
+    "from": "From {{date}}",
+    "week": "week",
+    "by": "By {{name}} on {{date}}"
+  },
+  "clock": {
+    "clockIn": "Clock in",
+    "clockOut": "Clock out",
+    "today": "Today",
+    "clockedIn": "Clocked in — have a good day",
+    "clockedOut": "Clocked out",
+    "working": "You are clocked in",
+    "notWorking": "You are not clocked in",
+    "noShift": "No shift scheduled today",
+    "stale": "Your last clock-out was never recorded. Clock in to start today; HR can correct the earlier time.",
+    "noPosition": "Your location couldn't be read — your time is recorded without it.",
+    "locationChecked": "Your location is recorded when you clock in and out."
+  },
+  "verdict": {
+    "verified": {
+      "label": "At a valid place",
+      "hint": "Clocked at one of the places this employee may work from"
+    },
+    "off_site": {
+      "label": "Off site",
+      "hint": "Clocked away from every place valid at that time"
+    },
+    "unverified": {
+      "label": "No position",
+      "hint": "No location was recorded (refused or unavailable)"
+    },
+    "manual": {
+      "label": "Entered by HR",
+      "hint": "Recorded by HR, who vouch for it — always counted"
+    },
+    "not_checked": {
+      "label": "Not checked",
+      "hint": "This employee's location is not checked"
+    }
+  },
+  "policy": {
+    "title": "Location rules — {{name}}",
+    "enabled": "Check where this employee works",
+    "enabledHint": "Their clock-ins and clock-outs are compared with the places below.",
+    "disabledInfo": "Location is not checked: all of their clocked time counts as working time.",
+    "presets": "Start from:",
+    "preset": {
+      "office": {
+        "label": "Office / agency",
+        "hint": "Only the selected work locations"
+      },
+      "field": {
+        "label": "Field — store visits",
+        "hint": "The store of each visit, around that visit"
+      },
+      "hybrid": {
+        "label": "Hybrid",
+        "hint": "Work locations, plus the store during each visit"
+      },
+      "stores": {
+        "label": "Any of their stores",
+        "hint": "Visit stores and every store assigned to them"
+      }
+    },
+    "placesTitle": "Valid places",
+    "workLocations": "Work locations (agency, office…)",
+    "workLocationsHint": "Valid at any time.",
+    "noLocations": "No work locations exist yet.",
+    "manageLocations": "Add one",
+    "visitStores": "The store of a visit",
+    "visitStoresHint": "While they have a visit, its store is a valid workplace — they don't need to be at the agency.",
+    "scope": {
+      "visit_period": {
+        "label": "Around the visit",
+        "hint": "From check-in to check-out (or the planned hour), plus a margin"
+      },
+      "visit_day": {
+        "label": "The whole visit day",
+        "hint": "Any time on a day they have a visit there"
+      }
+    },
+    "margin": "Margin before and after the visit",
+    "marginNone": "No margin",
+    "marginOption": "{{minutes}} min",
+    "marginHint": "Covers arriving, parking and clocking in just before checking in.",
+    "assignedStores": "Any store assigned to them",
+    "assignedStoresHint_one": "Valid at any time — {{count}} store assigned.",
+    "assignedStoresHint_other": "Valid at any time — {{count}} stores assigned.",
+    "storesWithoutCoordinates_one": "{{count}} assigned store has no coordinates and can't be checked.",
+    "storesWithoutCoordinates_other": "{{count}} assigned stores have no coordinates and can't be checked.",
+    "storeRadius": "Store radius (meters)",
+    "storeRadiusHint": "How close to a store counts as being there.",
+    "countingTitle": "What counts as working time",
+    "countOffSite": "Count off-site time",
+    "countOffSiteHint": "Time clocked away from every valid place still counts (it stays flagged).",
+    "countUnverified": "Count time without a position",
+    "countUnverifiedHint": "Time clocked without location (refused or unavailable GPS) still counts.",
+    "notePlaceholder": "e.g. Covers the Casablanca stores",
+    "lastUpdated": "Last changed by {{name}} on {{date}}",
+    "saved": "Location rules saved",
+    "errors": {
+      "noPlace": "Choose at least one kind of valid place",
+      "noLocation": "Select at least one work location"
+    },
+    "summary": {
+      "on": "Location checked",
+      "off": "Location not checked",
+      "offHint": " — all clocked time counts.",
+      "places": " — valid: {{places}}",
+      "noLocation": "no work location selected",
+      "visitPeriod": "visit stores (±{{minutes}} min)",
+      "visitDay": "visit stores (whole day)",
+      "assigned": "assigned stores",
+      "offSiteCounted": "off-site time counted",
+      "offSiteExcluded": "off-site time excluded",
+      "unverifiedCounted": "no-position time counted",
+      "unverifiedExcluded": "no-position time excluded"
+    }
+  },
+  "locations": {
+    "title": "Work locations",
+    "subtitle": "Agencies, offices and other fixed places. Each employee's location rules choose which apply to them.",
+    "add": "Add location",
+    "addTitle": "New work location",
+    "editTitle": "Edit work location",
+    "name": "Name",
+    "namePlaceholder": "e.g. Casablanca agency",
+    "address": "Address (optional)",
+    "coordinates": "Coordinates",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "useMyPosition": "Use my current position",
+    "position": "Position",
+    "map": {
+      "label": "Map — click to place the location",
+      "hint": "Click the map to place the location",
+      "dragHint": "Drag the pin to adjust",
+      "searchPlaceholder": "Search an address or place…",
+      "search": "Search",
+      "notFound": "No place found — try another search, or click the map",
+      "unavailable": "The map isn't available here — use your current position or enter the coordinates."
+    },
+    "radiusLabel": "Radius",
+    "radiusHint": "Between 20 and 5000 m. How close to this place counts as being there.",
+    "radius": "{{meters}} m radius",
+    "employees": "Employees",
+    "active": "Active",
+    "activeHint": "An inactive location stops counting for everyone, without editing their rules.",
+    "inactive": "Inactive",
+    "empty": "No work locations yet",
+    "saved": "Work location saved",
+    "deleted": "Work location deleted",
+    "deleteTitle": "Delete work location",
+    "deleteMessage_one": "It will be removed from {{count}} employee's location rules.",
+    "deleteMessage_other": "It will be removed from {{count}} employees' location rules.",
+    "errors": {
+      "name": "Enter a name",
+      "coordinates": "Enter a valid latitude and longitude",
+      "radius": "The radius must be a whole number between 20 and 5000"
+    }
+  },
+  "calc": {
+    "title": "Working hours — {{name}}",
+    "from": "From",
+    "to": "To",
+    "run": "Calculate",
+    "range": {
+      "thisWeek": "This week",
+      "lastWeek": "Last week",
+      "thisMonth": "This month",
+      "lastMonth": "Last month"
+    },
+    "errors": {
+      "range": "Choose a start and an end date",
+      "order": "The end date must be on or after the start date",
+      "tooLong": "A calculation can cover at most {{days}} days"
+    },
+    "workingTitle": "Working hours",
+    "workingExplain": "From clocked time only, checked against this employee's location rules. Visits are not added.",
+    "counted": "Working hours",
+    "countedHint": "Counted under their location rules",
+    "recorded": "Clocked",
+    "sessions_one": "{{count}} time record",
+    "sessions_other": "{{count}} time records",
+    "excluded": "Not counted",
+    "excludedHint": "Off-site or no-position time the rules exclude",
+    "breakdown": "Clocked time by location check",
+    "visitsTitle": "Visits",
+    "visitsExplain": "Reported separately — visit time is not part of the working hours above.",
+    "visitsPerformed": "Visits made",
+    "visitsCompleted_one": "{{count}} completed",
+    "visitsCompleted_other": "{{count}} completed",
+    "visitTime": "Time in visits",
+    "visitsNotStarted": "Planned, not started",
+    "visitsCol": "Visits",
+    "sessionsTitle": "Time records & location checks",
+    "noSessions": "No time recorded in this period",
+    "time": "Time",
+    "duration": "Duration",
+    "location": "Location",
+    "atClockIn": "At clock-in",
+    "atClockOut": "At clock-out",
+    "notCounted": "not counted",
+    "visitList": "Visit records",
+    "store": "Store",
+    "plannedAt": "planned {{time}}",
+    "visitStatus": {
+      "planned": "Planned",
+      "open": "In progress",
+      "completed": "Completed"
+    },
+    "check": {
+      "noPosition": "No position",
+      "nowhereValid": "No valid place at that time",
+      "away": "{{meters}} from {{place}}"
+    },
+    "placeKind": {
+      "work_location": "work location",
+      "visit_store": "visit",
+      "assigned_store": "assigned store"
+    }
+  },
+  "roleTime": {
+    "open": "Add time by role",
+    "title": "Add working time by role",
+    "role": "Role",
+    "chooseRole": "Choose a role…",
+    "hours": "Hours",
+    "fromRole": "Role's hours",
+    "resetToRole": "Use the role's hours ({{start}}–{{end}})",
+    "noRoleHours": "This role has no hours on {{day}} — enter them below.",
+    "recordedAs": "recorded as {{spans}}",
+    "employees": "Employees · {{selected}} of {{total}} selected",
+    "selectAll": "Select all",
+    "noEmployees": "No active employees have this role.",
+    "notePlaceholder": "e.g. Clock was down",
+    "overlapHint": "Anyone who already has time overlapping these hours is skipped.",
+    "submit_one": "Add {{hours}} for {{count}} employee",
+    "submit_other": "Add {{hours}} for {{count}} employees",
+    "submitNone": "Select employees",
+    "added_one": "{{hours}} added for {{count}} employee",
+    "added_other": "{{hours}} added for {{count}} employees",
+    "skipped_one": "Skipped {{count}} employee who already has time then: {{names}}",
+    "skipped_other": "Skipped {{count}} employees who already have time then: {{names}}"
+  }
+}
