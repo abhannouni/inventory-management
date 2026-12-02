@@ -99,6 +99,7 @@ export default function MarketingPage() {
       ),
     },
     { key: 'store', header: t('table.store'), render: (pr: ProductRequest) => <span style={{ fontWeight: 500 }}>{pr.store?.name || pr.store_id}</span> },
+    { key: 'famille', header: t('table.famille'), render: (pr: ProductRequest) => <span>{pr.famille || '—'}</span> },
     { key: 'sousFamille', header: t('table.sousFamille'), render: (pr: ProductRequest) => <span>{pr.sous_famille}</span> },
     { key: 'dimensions', header: t('table.dimensions'), render: (pr: ProductRequest) => <span>{pr.width} × {pr.height} × {pr.depth} cm</span> },
     { key: 'requestedBy', header: t('table.requestedBy'), render: (pr: ProductRequest) => <span>{pr.created_by?.full_name || '—'}</span> },

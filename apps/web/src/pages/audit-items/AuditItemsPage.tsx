@@ -7,7 +7,6 @@ import { usePermissions } from '../../hooks/usePermissions';
 import { useClientPagination } from '../../hooks/useClientPagination';
 import { fetchAuditItems, createAuditItem, bulkUpsertAuditItems, updateAuditItem, deleteAuditItem } from '../../store/slices/auditItemsSlice';
 import { fetchVisits } from '../../store/slices/visitsSlice';
-import { fetchProducts } from '../../store/slices/productsSlice';
 import { fetchStores } from '../../store/slices/storesSlice';
 import PageHeader from '../../components/ui/PageHeader';
 import Button from '../../components/ui/Button';
@@ -35,7 +34,6 @@ export default function AuditItemsPage() {
   const p = usePermissions();
   const { items, loading } = useAppSelector((s) => s.auditItems);
   const { items: visits } = useAppSelector((s) => s.visits);
-  const { items: products } = useAppSelector((s) => s.products);
   const { items: stores } = useAppSelector((s) => s.stores);
 
   const [createOpen, setCreateOpen] = useState(false);
@@ -51,7 +49,6 @@ export default function AuditItemsPage() {
 
   useEffect(() => {
     dispatch(fetchVisits(undefined));
-    dispatch(fetchProducts());
     dispatch(fetchStores());
   }, [dispatch]);
 
@@ -259,15 +256,15 @@ export default function AuditItemsPage() {
       </motion.div>
 
       <Modal open={createOpen} onClose={() => setCreateOpen(false)} title={t('modals.createTitle')} size="md">
-        <AuditItemForm visits={visits} products={products} defaultVisitId={filterVisit} onSubmit={handleCreate} onCancel={() => setCreateOpen(false)} />
+        <AuditItemForm visits={visits} defaultVisitId={filterVisit} onSubmit={handleCreate} onCancel={() => setCreateOpen(false)} />
       </Modal>
 
       <Modal open={!!editItem} onClose={() => setEditItem(null)} title={t('modals.editTitle')} size="md">
-        {editItem && <AuditItemForm visits={visits} products={products} initialData={editItem} onSubmit={handleUpdate} onCancel={() => setEditItem(null)} />}
+        {editItem && <AuditItemForm visits={visits} initialData={editItem} onSubmit={handleUpdate} onCancel={() => setEditItem(null)} />}
       </Modal>
 
       <Modal open={bulkOpen} onClose={() => setBulkOpen(false)} title={t('modals.bulkTitle')} size="lg">
-        <BulkAuditForm visits={visits} products={products} onSubmit={handleBulk} onCancel={() => setBulkOpen(false)} />
+        <BulkAuditForm visits={visits} onSubmit={handleBulk} onCancel={() => setBulkOpen(false)} />
       </Modal>
 
       <ConfirmDialog

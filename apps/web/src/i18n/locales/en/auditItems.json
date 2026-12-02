@@ -71,7 +71,10 @@
       "invalidFileType": "Only JPEG, PNG, and WebP files are allowed",
       "photoUploaded": "Photo uploaded!",
       "photoUploadError": "Failed to upload photo"
-    }
+    },
+    "selectVisitFirst": "Select a visit first",
+    "loadingProducts": "Loading products…",
+    "noAssignedProducts": "No products are assigned to this store yet. Ask an administrator to assign products to it."
   },
   "bulkForm": {
     "visit": "Visit",
@@ -100,6 +103,9 @@
       "photoUploaded": "Photo uploaded",
       "uploadError": "Upload failed",
       "addAtLeastOneProduct": "Add at least one product"
-    }
+    },
+    "selectVisitFirst": "Select a visit first",
+    "loadingProducts": "Loading products…",
+    "noAssignedProducts": "No products are assigned to this store yet. Ask an administrator to assign products to it."
   }
 }

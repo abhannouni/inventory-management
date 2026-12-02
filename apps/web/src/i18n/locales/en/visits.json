@@ -270,6 +270,7 @@
       "saveAndContinue": "Save & Continue",
       "camera": {
         "capture": "Capture",
+        "zoom": "Zoom",
         "cancel": "Cancel",
         "accessDenied": "Camera access denied. Allow camera access in your browser settings to take a photo.",
         "unsupported": "Camera is not available on this device or browser."

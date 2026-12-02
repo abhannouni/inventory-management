@@ -2923,11 +2923,33 @@ button.mobile-nav-item {
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  /* Pinch zooms the camera, not the page. */
+  touch-action: none;
 }
 .sf-camera-video {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform-origin: center;
+}
+.sf-camera-zoom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px 0;
+  background: rgba(0,0,0,0.6);
+}
+.sf-camera-zoom input[type='range'] {
+  flex: 1;
+  accent-color: white;
+}
+.sf-camera-zoom-value {
+  min-width: 40px;
+  text-align: right;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .sf-camera-error {
   color: white;

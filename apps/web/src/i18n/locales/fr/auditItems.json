@@ -71,7 +71,10 @@
       "invalidFileType": "Seuls les fichiers JPEG, PNG et WebP sont autorisés",
       "photoUploaded": "Photo téléversée !",
       "photoUploadError": "Échec du téléversement de la photo"
-    }
+    },
+    "selectVisitFirst": "Sélectionnez d'abord une visite",
+    "loadingProducts": "Chargement des produits…",
+    "noAssignedProducts": "Aucun produit n'est encore assigné à ce magasin. Demandez à un administrateur de lui assigner des produits."
   },
   "bulkForm": {
     "visit": "Visite",
@@ -100,6 +103,9 @@
       "photoUploaded": "Photo téléversée",
       "uploadError": "Échec du téléversement",
       "addAtLeastOneProduct": "Ajoutez au moins un produit"
-    }
+    },
+    "selectVisitFirst": "Sélectionnez d'abord une visite",
+    "loadingProducts": "Chargement des produits…",
+    "noAssignedProducts": "Aucun produit n'est encore assigné à ce magasin. Demandez à un administrateur de lui assigner des produits."
   }
 }

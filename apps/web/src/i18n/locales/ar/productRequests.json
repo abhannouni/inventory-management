@@ -5,6 +5,7 @@
   "allStores": "جميع المتاجر",
   "table": {
     "store": "المتجر",
+    "famille": "العائلة",
     "sousFamille": "العائلة الفرعية",
     "dimensions": "الأبعاد",
     "photo": "الصورة",
@@ -64,6 +65,7 @@
     "info": {
       "title": "معلومات الطلب",
       "store": "المتجر",
+      "famille": "العائلة",
       "sousFamille": "العائلة الفرعية",
       "dimensions": "الأبعاد",
       "requestedBy": "طلبها",

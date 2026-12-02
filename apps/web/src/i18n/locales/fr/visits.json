@@ -270,6 +270,7 @@
       "saveAndContinue": "Enregistrer et continuer",
       "camera": {
         "capture": "Capturer",
+        "zoom": "Zoom",
         "cancel": "Annuler",
         "accessDenied": "Accès à la caméra refusé. Autorisez l'accès à la caméra dans les paramètres de votre navigateur pour prendre une photo.",
         "unsupported": "La caméra n'est pas disponible sur cet appareil ou ce navigateur."

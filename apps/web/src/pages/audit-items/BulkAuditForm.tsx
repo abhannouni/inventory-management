@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +6,8 @@ import Select from '../../components/ui/Select';
 import Button from '../../components/ui/Button';
 import { uploadApi } from '../../api/upload.api';
 import { handleNumberInputKeyDown } from '../../utils/numberInput';
-import type { Visit, Product } from '../../types';
+import { useStoreProducts } from '../../hooks/useStoreProducts';
+import type { Visit } from '../../types';
 
 interface BulkRow {
   id: number;
@@ -19,14 +20,13 @@ interface BulkRow {
 
 interface Props {
   visits: Visit[];
-  products: Product[];
   onSubmit: (data: any) => Promise<void>;
   onCancel: () => void;
 }
 
 let rowIdCounter = 1;
 
-export default function BulkAuditForm({ visits, products, onSubmit, onCancel }: Props) {
+export default function BulkAuditForm({ visits, onSubmit, onCancel }: Props) {
   const { t, i18n } = useTranslation('auditItems');
   const { t: tCommon } = useTranslation('common');
   const [visitId, setVisitId] = useState('');
@@ -36,6 +36,19 @@ export default function BulkAuditForm({ visits, products, onSubmit, onCancel }: 
   const [visitError, setVisitError] = useState('');
   const [loading, setLoading] = useState(false);
   const fileRefs = useRef<Map<number, HTMLInputElement>>(new Map());
+
+  // Only products assigned to the visited store can be audited there.
+  const storeId = visits.find((v) => v.id === visitId)?.store_id;
+  const { products, loading: loadingProducts } = useStoreProducts(storeId);
+
+  // Clear rows whose product isn't assigned to the newly selected visit's store.
+  useEffect(() => {
+    if (loadingProducts) return;
+    const allowed = new Set(products.map((p) => p.id));
+    setRows((r) => (r.some((row) => row.product_id && !allowed.has(row.product_id))
+      ? r.map((row) => (row.product_id && !allowed.has(row.product_id) ? { ...row, product_id: '' } : row))
+      : r));
+  }, [products, loadingProducts]);
 
   const addRow = () => {
     setRows((r) => [...r, { id: rowIdCounter++, product_id: '', qty_found: 0, notes: '', photo_url: '', uploading: false }]);
@@ -101,6 +114,11 @@ export default function BulkAuditForm({ visits, products, onSubmit, onCancel }: 
         placeholder={t('bulkForm.selectVisit')}
         error={visitError}
       />
+      {visitId && !loadingProducts && products.length === 0 && (
+        <p style={{ marginTop: -8, marginBottom: 12, fontSize: 12, color: 'var(--gray-500)' }}>
+          {t('bulkForm.noAssignedProducts')}
+        </p>
+      )}
 
       {/* Product cards */}
       <div style={{ marginBottom: 12 }}>
@@ -139,8 +157,9 @@ export default function BulkAuditForm({ visits, products, onSubmit, onCancel }: 
                   className="form-select"
                   value={row.product_id}
                   onChange={(e) => updateRow(row.id, { product_id: e.target.value })}
+                  disabled={!visitId || loadingProducts}
                 >
-                  <option value="">{t('bulkForm.selectProduct')}</option>
+                  <option value="">{!visitId ? t('bulkForm.selectVisitFirst') : loadingProducts ? t('bulkForm.loadingProducts') : t('bulkForm.selectProduct')}</option>
                   {productOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
               </div>

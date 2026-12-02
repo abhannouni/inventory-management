@@ -42,16 +42,17 @@ export class ProductStoreController {
 
   @Get()
   // Also readable by whoever runs the field visit/audit flow — it needs each
-  // product's expected quantity for the store being audited, even for roles
-  // without standalone Stock-page access.
-  @RequireAnyPermission('inventory.read', 'visits.create', 'visits.update')
+  // product's expected quantity for the store being audited, and the audit
+  // forms list only the store's assigned products — even for roles without
+  // standalone Stock-page access.
+  @RequireAnyPermission('inventory.read', 'visits.create', 'visits.update', 'audit_items.create', 'audit_items.update')
   @ApiOperation({ summary: 'List product-store assignments, filter by store or product' })
   findAll(@Query() query: FindProductStoresDto, @CurrentUser() user: User) {
     return this.productStoreService.findAll(user, query);
   }
 
   @Get(':id')
-  @RequireAnyPermission('inventory.read', 'visits.create', 'visits.update')
+  @RequireAnyPermission('inventory.read', 'visits.create', 'visits.update', 'audit_items.create', 'audit_items.update')
   @ApiOperation({ summary: 'Get a single product-store assignment' })
   findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: User) {
     return this.productStoreService.findOne(id, user);

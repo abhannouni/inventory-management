@@ -12,7 +12,7 @@ export class ProductRequestsService {
 
   async findAll(user: User, query: FindProductRequestsDto) {
     const where = await this.buildFilter(user, query);
-    return this.prisma.productRequest.findMany({
+    const rows = await this.prisma.productRequest.findMany({
       where,
       include: {
         store: { include: { region: true } },
@@ -20,6 +20,7 @@ export class ProductRequestsService {
       },
       orderBy: { created_at: 'desc' },
     });
+    return this.withFamille(rows);
   }
 
   async findOne(id: string, user: User) {
@@ -32,7 +33,8 @@ export class ProductRequestsService {
     });
     if (!existing) throw new NotFoundException('Product request not found');
     await this.assertStoreAccess(existing.store_id, user);
-    return existing;
+    const [withFamille] = await this.withFamille([existing]);
+    return withFamille;
   }
 
   async create(dto: CreateProductRequestDto, user: User) {
@@ -77,6 +79,21 @@ export class ProductRequestsService {
   }
 
   // ─── Helpers ───────────────────────────────────────────────────────────────
+
+  // Requests only store the sous_famille (picked from the products catalogue),
+  // so the parent famille is looked up from the products that share it.
+  private async withFamille<T extends { sous_famille: string }>(rows: T[]): Promise<(T & { famille: string | null })[]> {
+    const sousFamilles = [...new Set(rows.map((r) => r.sous_famille).filter(Boolean))];
+    const products = sousFamilles.length
+      ? await this.prisma.product.findMany({
+          where: { sous_famille: { in: sousFamilles }, famille: { not: '' } },
+          select: { famille: true, sous_famille: true },
+          distinct: ['sous_famille'],
+        })
+      : [];
+    const familleBySous = new Map(products.map((p) => [p.sous_famille, p.famille]));
+    return rows.map((r) => ({ ...r, famille: familleBySous.get(r.sous_famille) ?? null }));
+  }
   // Same store-visibility rules as ProductStoreService — a request can only
   // reference a store the caller can already see.
 

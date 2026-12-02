@@ -5,6 +5,7 @@
   "allStores": "Tous les magasins",
   "table": {
     "store": "Magasin",
+    "famille": "Famille",
     "sousFamille": "Sous Famille",
     "dimensions": "Dimensions",
     "photo": "Photo",
@@ -64,6 +65,7 @@
     "info": {
       "title": "Informations de la demande",
       "store": "Magasin",
+      "famille": "Famille",
       "sousFamille": "Sous Famille",
       "dimensions": "Dimensions",
       "requestedBy": "Demandé par",

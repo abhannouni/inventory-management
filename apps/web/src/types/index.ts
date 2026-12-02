@@ -255,6 +255,8 @@ export interface ProductRequest {
   id: string;
   store_id: string;
   store?: Store;
+  /** Derived server-side from the products sharing this sous_famille. */
+  famille?: string | null;
   sous_famille: string;
   width: number;
   height: number;
@@ -279,6 +281,7 @@ export interface AuditItem {
   has_promo: boolean;
   status: AuditStatus;
   product?: Product;
+  visit?: Visit;
   created_at: string;
   updated_at: string;
 }

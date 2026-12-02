@@ -5,6 +5,7 @@
   "allStores": "All stores",
   "table": {
     "store": "Store",
+    "famille": "Famille",
     "sousFamille": "Sous Famille",
     "dimensions": "Dimensions",
     "photo": "Photo",
@@ -64,6 +65,7 @@
     "info": {
       "title": "Request Information",
       "store": "Store",
+      "famille": "Famille",
       "sousFamille": "Sous Famille",
       "dimensions": "Dimensions",
       "requestedBy": "Requested by",

@@ -6,11 +6,11 @@ import Select from '../../components/ui/Select';
 import Button from '../../components/ui/Button';
 import { uploadApi } from '../../api/upload.api';
 import { auditItemsApi } from '../../api/audit-items.api';
-import type { AuditItem, Visit, Product } from '../../types';
+import { useStoreProducts } from '../../hooks/useStoreProducts';
+import type { AuditItem, Visit } from '../../types';
 
 interface AuditItemFormProps {
   visits: Visit[];
-  products: Product[];
   initialData?: AuditItem;
   /** Pre-selects the visit the page is currently filtered on, for new items. */
   defaultVisitId?: string;
@@ -18,7 +18,7 @@ interface AuditItemFormProps {
   onCancel: () => void;
 }
 
-export default function AuditItemForm({ visits, products, initialData, defaultVisitId, onSubmit, onCancel }: AuditItemFormProps) {
+export default function AuditItemForm({ visits, initialData, defaultVisitId, onSubmit, onCancel }: AuditItemFormProps) {
   const { t, i18n } = useTranslation('auditItems');
   const { t: tCommon } = useTranslation('common');
   const [form, setForm] = useState({
@@ -34,6 +34,24 @@ export default function AuditItemForm({ visits, products, initialData, defaultVi
   const [preview, setPreview] = useState(initialData?.photo_url || '');
   const [visitItems, setVisitItems] = useState<AuditItem[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  // Only products assigned to the visited store can be audited there.
+  const storeId = visits.find((v) => v.id === form.visit_id)?.store_id ?? initialData?.visit?.store_id;
+  const { products: storeProducts, loading: loadingProducts } = useStoreProducts(storeId);
+  const products = useMemo(() => {
+    // Keep the item's own product selectable when editing, even if it was
+    // unassigned from the store since.
+    if (initialData?.product && !storeProducts.some((p) => p.id === initialData.product_id)) {
+      return [initialData.product, ...storeProducts];
+    }
+    return storeProducts;
+  }, [storeProducts, initialData]);
+
+  // Drop a product that isn't assigned to the newly selected visit's store.
+  useEffect(() => {
+    if (loadingProducts || !form.product_id || initialData) return;
+    if (!products.some((p) => p.id === form.product_id)) setForm((f) => ({ ...f, product_id: '' }));
+  }, [products, loadingProducts, form.product_id, initialData]);
 
   // Load what's already been audited on the selected visit, so we can warn
   // about (and offer to fix) re-auditing the same product instead of hitting
@@ -112,8 +130,22 @@ export default function AuditItemForm({ visits, products, initialData, defaultVi
     <form onSubmit={handleSubmit}>
       <div className="form-row">
         <Select label={t('form.visit')} value={form.visit_id} onChange={(e) => setForm({ ...form, visit_id: e.target.value })} options={visitOptions} placeholder={t('form.selectVisit')} error={errors.visit_id} />
-        <Select label={t('form.product')} value={form.product_id} onChange={(e) => setForm({ ...form, product_id: e.target.value })} options={productOptions} placeholder={t('form.selectProduct')} error={errors.product_id} />
+        <Select
+          label={t('form.product')}
+          value={form.product_id}
+          onChange={(e) => setForm({ ...form, product_id: e.target.value })}
+          options={productOptions}
+          placeholder={!form.visit_id ? t('form.selectVisitFirst') : loadingProducts ? t('form.loadingProducts') : t('form.selectProduct')}
+          disabled={!form.visit_id || loadingProducts || !!initialData}
+          error={errors.product_id}
+        />
       </div>
+
+      {form.visit_id && !loadingProducts && productOptions.length === 0 && (
+        <p className="form-hint" style={{ marginTop: -8, marginBottom: 12, fontSize: 12, color: 'var(--gray-500)' }}>
+          {t('form.noAssignedProducts')}
+        </p>
+      )}
 
       {duplicate && (
         <div className="audit-duplicate-notice">

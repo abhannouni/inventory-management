@@ -71,7 +71,10 @@
       "invalidFileType": "يُسمح فقط بملفات JPEG وPNG وWebP",
       "photoUploaded": "تم رفع الصورة!",
       "photoUploadError": "فشل رفع الصورة"
-    }
+    },
+    "selectVisitFirst": "اختر زيارة أولاً",
+    "loadingProducts": "جارٍ تحميل المنتجات…",
+    "noAssignedProducts": "لا توجد منتجات مخصصة لهذا المتجر بعد. اطلب من المسؤول تخصيص منتجات له."
   },
   "bulkForm": {
     "visit": "الزيارة",
@@ -104,6 +107,9 @@
       "photoUploaded": "تم رفع الصورة",
       "uploadError": "فشل الرفع",
       "addAtLeastOneProduct": "أضف منتجًا واحدًا على الأقل"
-    }
+    },
+    "selectVisitFirst": "اختر زيارة أولاً",
+    "loadingProducts": "جارٍ تحميل المنتجات…",
+    "noAssignedProducts": "لا توجد منتجات مخصصة لهذا المتجر بعد. اطلب من المسؤول تخصيص منتجات له."
   }
 }

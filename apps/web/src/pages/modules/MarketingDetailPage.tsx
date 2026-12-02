@@ -41,6 +41,10 @@ export default function MarketingDetailPage() {
               <span className="detail-value">{request.store?.name || request.store_id}</span>
             </div>
             <div className="detail-item">
+              <span className="detail-label">{t('detail.info.famille')}</span>
+              <span className="detail-value">{request.famille || '—'}</span>
+            </div>
+            <div className="detail-item">
               <span className="detail-label">{t('detail.info.sousFamille')}</span>
               <span className="detail-value">{request.sous_famille}</span>
             </div>
