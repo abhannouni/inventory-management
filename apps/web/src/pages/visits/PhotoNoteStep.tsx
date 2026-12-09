@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { toast } from 'react-toastify';
-import CameraCapture from './CameraCapture';
+import { usePhotoCapture } from './usePhotoCapture';
 import { uploadApi } from '../../api/upload.api';
 
 const MAX_PHOTO_SIZE = 10 * 1024 * 1024; // 10 MB — kept in sync with the API's upload limit
@@ -44,7 +44,6 @@ export default function PhotoNoteStep({
   onContinue,
 }: PhotoNoteStepProps) {
   const [uploading, setUploading] = useState(false);
-  const [cameraOpen, setCameraOpen] = useState(false);
 
   const handlePhotoFile = async (file: File) => {
     if (file.size > MAX_PHOTO_SIZE) { toast.error(labels.fileTooLarge); return; }
@@ -59,10 +58,7 @@ export default function PhotoNoteStep({
     }
   };
 
-  const handleCameraCapture = (file: File) => {
-    setCameraOpen(false);
-    handlePhotoFile(file);
-  };
+  const camera = usePhotoCapture(handlePhotoFile);
 
   const removePhoto = (idx: number) => onPhotosChange(photos.filter((_, i) => i !== idx));
 
@@ -78,7 +74,7 @@ export default function PhotoNoteStep({
           <button
             type="button"
             className="photo-capture-btn"
-            onClick={() => setCameraOpen(true)}
+            onClick={() => camera.open()}
             disabled={uploading}
           >
             {uploading ? (
@@ -113,7 +109,7 @@ export default function PhotoNoteStep({
             <button
               type="button"
               className="sf-add-photo-btn"
-              onClick={() => setCameraOpen(true)}
+              onClick={() => camera.open()}
               disabled={uploading}
             >
               {uploading ? labels.uploading : `+ ${labels.addPhoto}`}
@@ -150,7 +146,7 @@ export default function PhotoNoteStep({
         </button>
       </div>
 
-      {cameraOpen && <CameraCapture onCapture={handleCameraCapture} onClose={() => setCameraOpen(false)} />}
+      {camera.element}
     </>
   );
 }

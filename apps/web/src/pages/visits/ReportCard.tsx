@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { toast } from 'react-toastify';
-import CameraCapture from './CameraCapture';
+import { usePhotoCapture } from './usePhotoCapture';
 import { uploadApi } from '../../api/upload.api';
 import type { VisitReportCategory } from '../../types';
 
@@ -56,10 +56,8 @@ export default function ReportCard({
   onRemove,
 }: ReportCardProps) {
   const [uploading, setUploading] = useState(false);
-  const [cameraOpen, setCameraOpen] = useState(false);
 
-  const handleCameraCapture = async (file: File) => {
-    setCameraOpen(false);
+  const handlePhotoFile = async (file: File) => {
     if (file.size > MAX_PHOTO_SIZE) { toast.error(labels.fileTooLarge); return; }
     setUploading(true);
     try {
@@ -71,6 +69,8 @@ export default function ReportCard({
       setUploading(false);
     }
   };
+
+  const camera = usePhotoCapture(handlePhotoFile);
 
   const removePhoto = (idx: number) => onPhotosChange(photos.filter((_, i) => i !== idx));
 
@@ -93,7 +93,7 @@ export default function ReportCard({
           <button
             type="button"
             className="photo-capture-btn"
-            onClick={() => setCameraOpen(true)}
+            onClick={() => camera.open()}
             disabled={uploading}
           >
             {uploading ? (
@@ -129,7 +129,7 @@ export default function ReportCard({
               <button
                 type="button"
                 className="sf-add-photo-btn"
-                onClick={() => setCameraOpen(true)}
+                onClick={() => camera.open()}
                 disabled={uploading}
               >
                 {uploading ? labels.uploading : `+ ${labels.addPhoto}`}
@@ -175,7 +175,7 @@ export default function ReportCard({
         />
       </div>
 
-      {cameraOpen && <CameraCapture onCapture={handleCameraCapture} onClose={() => setCameraOpen(false)} />}
+      {camera.element}
     </div>
   );
 }

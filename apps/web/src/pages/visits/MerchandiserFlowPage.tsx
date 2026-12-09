@@ -16,7 +16,7 @@ import { fetchStores } from '../../store/slices/storesSlice';
 import { fetchUpcomingPlanned } from '../../store/slices/visitPlansSlice';
 import VisitTimer from '../../components/ui/VisitTimer';
 import PhotoNoteStep from './PhotoNoteStep';
-import CameraCapture from './CameraCapture';
+import { usePhotoCapture } from './usePhotoCapture';
 import { auditItemsApi } from '../../api/audit-items.api';
 import { productStoresApi } from '../../api/product-stores.api';
 import { uploadApi } from '../../api/upload.api';
@@ -164,7 +164,6 @@ export default function MerchandiserFlowPage({ onViewHistory }: MerchandiserFlow
   const [finalNote, setFinalNote]         = useState('');
   const [finalPhotos, setFinalPhotos]     = useState<string[]>([]);
 
-  const [cameraForRow, setCameraForRow] = useState<string | null>(null);
 
   /* Load stores + ask the server whether a visit is already running */
   useEffect(() => {
@@ -346,11 +345,7 @@ export default function MerchandiserFlowPage({ onViewHistory }: MerchandiserFlow
     }
   };
 
-  const handleCameraCapture = (file: File) => {
-    const rowId = cameraForRow;
-    setCameraForRow(null);
-    if (rowId) handleUpload(rowId, file);
-  };
+  const camera = usePhotoCapture<string>((file, rowId) => handleUpload(rowId, file));
 
   const togglePromo = (id: string) =>
     setAuditRows((r) => r.map((row) => (row.id === id ? { ...row, has_promo: !row.has_promo } : row)));
@@ -722,7 +717,7 @@ export default function MerchandiserFlowPage({ onViewHistory }: MerchandiserFlow
                       <div className="form-group" style={{ marginBottom: 12 }}>
                         <label className="form-label" style={{ fontSize: 12 }}>{t('merchandiserFlow.audit.photoLabel')}</label>
                         {row.photo_url ? (
-                          <div className="photo-thumb-wrap" onClick={() => setCameraForRow(row.id)}>
+                          <div className="photo-thumb-wrap" onClick={() => camera.open(row.id)}>
                             <img src={row.photo_url} alt={t('merchandiserFlow.audit.photoAlt')} />
                             <div className="photo-thumb-change">{t('merchandiserFlow.audit.changePhoto')}</div>
                           </div>
@@ -730,7 +725,7 @@ export default function MerchandiserFlowPage({ onViewHistory }: MerchandiserFlow
                           <button
                             type="button"
                             className="photo-capture-btn"
-                            onClick={() => setCameraForRow(row.id)}
+                            onClick={() => camera.open(row.id)}
                             disabled={row.uploading}
                           >
                             {row.uploading ? (
@@ -764,7 +759,7 @@ export default function MerchandiserFlowPage({ onViewHistory }: MerchandiserFlow
               </div>
             )}
 
-            {cameraForRow && <CameraCapture onCapture={handleCameraCapture} onClose={() => setCameraForRow(null)} />}
+            {camera.element}
 
             {/* Submit audit button */}
             {!loadingProducts && auditRows.length > 0 && (
