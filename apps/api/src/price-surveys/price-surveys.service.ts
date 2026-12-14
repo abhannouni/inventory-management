@@ -52,12 +52,6 @@ export class PriceSurveysService {
           data: {
             price_normal: item.price_normal,
             price_promo: item.price_promo,
-            etat: item.etat,
-            competitor_name: item.competitor_name,
-            competitor_cl: item.competitor_cl,
-            competitor_price_normal: item.competitor_price_normal,
-            competitor_price_promo: item.competitor_price_promo,
-            competitor_etat: item.competitor_etat,
           },
         }),
       ),

@@ -27,13 +27,7 @@
       "product": "المنتج",
       "cl": "الحجم",
       "priceNormal": "السعر العادي",
-      "pricePromo": "سعر العرض",
-      "etat": "الحالة",
-      "competitorName": "المنافس",
-      "competitorCl": "حجم المنافس",
-      "competitorPriceNormal": "السعر العادي للمنافس",
-      "competitorPricePromo": "سعر عرض المنافس",
-      "competitorEtat": "حالة المنافس"
+      "pricePromo": "سعر العرض"
     },
     "empty": "لا يوجد منتج معين لهذه الفئة"
   },

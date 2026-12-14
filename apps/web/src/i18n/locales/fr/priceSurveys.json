@@ -27,13 +27,7 @@
       "product": "Produit",
       "cl": "CL",
       "priceNormal": "Prix normal",
-      "pricePromo": "Prix promo",
-      "etat": "État",
-      "competitorName": "Concurrent",
-      "competitorCl": "CL concurrent",
-      "competitorPriceNormal": "Prix normal concurrent",
-      "competitorPricePromo": "Prix promo concurrent",
-      "competitorEtat": "État concurrent"
+      "pricePromo": "Prix promo"
     },
     "empty": "Aucun produit assigné pour cette catégorie"
   },

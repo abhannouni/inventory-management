@@ -194,12 +194,6 @@ export interface PriceSurveyItem {
   product?: Product;
   price_normal: string | null;
   price_promo: string | null;
-  etat: string | null;
-  competitor_name: string | null;
-  competitor_cl: string | null;
-  competitor_price_normal: string | null;
-  competitor_price_promo: string | null;
-  competitor_etat: string | null;
   created_at: string;
   updated_at: string;
 }

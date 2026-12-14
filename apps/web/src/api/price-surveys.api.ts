@@ -5,12 +5,6 @@ export interface SaveItemPayload {
   id: string;
   price_normal?: number | null;
   price_promo?: number | null;
-  etat?: string | null;
-  competitor_name?: string | null;
-  competitor_cl?: string | null;
-  competitor_price_normal?: number | null;
-  competitor_price_promo?: number | null;
-  competitor_etat?: string | null;
 }
 
 export interface SaveSubmissionPayload {

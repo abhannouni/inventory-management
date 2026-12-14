@@ -943,6 +943,8 @@ model PriceSurveySubmission {
 /// One product's filled-in line for one submission round. The user's own
 /// CL/size is read from Product.format, not duplicated here; the competitor's
 /// CL is free text since their product/size may differ from ours.
+/// `etat` and the `competitor_*` columns are no longer collected or editable;
+/// they are kept only to preserve values from past rounds.
 model PriceSurveyItem {
   id            String                @id @default(uuid())
   submission    PriceSurveySubmission @relation(fields: [submission_id], references: [id], onDelete: Cascade)
