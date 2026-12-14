@@ -1,3 +1,4 @@
+import CardLink from '../ui/CardLink';
 import { SERIES, MARK } from './tokens';
 
 export interface BarDatum {
@@ -5,6 +6,8 @@ export interface BarDatum {
   value: number;
   /** Shown under the label, e.g. "12 visits". */
   hint?: string;
+  /** Makes the row a link, e.g. to the store it measures. */
+  to?: string;
 }
 
 interface BarChartProps {
@@ -58,6 +61,7 @@ export default function BarChart({ data, unit = '', maxValue }: BarChartProps) {
             </div>
 
             {d.hint && <span className="bar-hint">{d.hint}</span>}
+            <CardLink to={d.to} label={`${d.label}: ${d.value}${unit}`} />
           </li>
         );
       })}

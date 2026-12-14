@@ -41,10 +41,10 @@ export function outOfStockPct(t: StockTotals): number {
 
 /** Stores ranked by out-of-stock count, worst first — the ones that need a visit. */
 export function stockoutsByStore(reports: VisitReport[], topN = 8) {
-  const map = new Map<string, { label: string; value: number; visits: number }>();
+  const map = new Map<string, { id?: string; label: string; value: number; visits: number }>();
   for (const v of reports) {
     const id = v.store?.id ?? 'unknown';
-    const row = map.get(id) ?? { label: v.store?.name ?? '—', value: 0, visits: 0 };
+    const row = map.get(id) ?? { id: v.store?.id, label: v.store?.name ?? '—', value: 0, visits: 0 };
     row.value += v.summary?.outOfStock ?? 0;
     row.visits += 1;
     map.set(id, row);

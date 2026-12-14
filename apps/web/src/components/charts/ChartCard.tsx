@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import DownloadDataButton from './DownloadDataButton';
 import { useRegisterChart } from './useChartExport';
@@ -25,6 +26,8 @@ interface ChartCardProps {
   legend?: LegendItem[];
   /** The rows the chart was drawn from — powers both the table view and the download. */
   dataset: AnyExportDataset;
+  /** Turns the title into a link to the page behind the chart. */
+  to?: string;
   children: ReactNode;
 }
 
@@ -41,6 +44,7 @@ export default function ChartCard({
   subtitle,
   legend,
   dataset,
+  to,
   children,
 }: ChartCardProps) {
   const { t } = useTranslation('reports');
@@ -53,7 +57,9 @@ export default function ChartCard({
     <section className="chart-card viz-root">
       <header className="chart-card-head">
         <div className="chart-card-titles">
-          <h3 className="chart-card-title">{title}</h3>
+          <h3 className="chart-card-title">
+            {to ? <Link to={to} className="chart-card-title-link">{title}</Link> : title}
+          </h3>
           {subtitle && <p className="chart-card-sub">{subtitle}</p>}
         </div>
 

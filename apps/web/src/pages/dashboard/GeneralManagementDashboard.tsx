@@ -23,6 +23,7 @@ import {
   recentVisits,
 } from './metrics';
 import { formatDate } from '../../utils/format';
+import { useDashboardLinks } from './useDashboardLinks';
 import type { ExportDataset } from '../../utils/export';
 
 export default function GeneralManagementDashboard() {
@@ -30,6 +31,7 @@ export default function GeneralManagementDashboard() {
   const { t: tCommon } = useTranslation('common');
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const links = useDashboardLinks();
   const { visitsReport } = useAppSelector((s) => s.reports);
   const { items: stores } = useAppSelector((s) => s.stores);
   const { items: products } = useAppSelector((s) => s.products);
@@ -94,25 +96,27 @@ export default function GeneralManagementDashboard() {
       <GreetingHeader subtitle={t('gm.subtitle')} />
 
       <div className="kpi-row" style={{ marginBottom: 24 }}>
-        <StatTile label={t('kpis.stores')} value={stores.length} />
-        <StatTile label={t('kpis.products')} value={products.length} />
+        <StatTile label={t('kpis.stores')} to={links.stores} value={stores.length} />
+        <StatTile label={t('kpis.products')} to={links.products} value={products.length} />
         <StatTile
           label={t('kpis.availability')}
+          to={links.stockHealth}
           value={availability}
           unit="%"
           tone={availability >= 90 ? 'good' : availability >= 75 ? 'warning' : 'critical'}
         />
         <StatTile
           label={t('kpis.outOfStockRate')}
+          to={links.stockHealth}
           value={oosRate}
           unit="%"
           tone={oosRate <= 5 ? 'good' : oosRate <= 15 ? 'warning' : 'critical'}
         />
-        <StatTile label={t('kpis.sellOutUnits')} value={sellOutUnits} />
+        <StatTile label={t('kpis.sellOutUnits')} to={links.sellOut} value={sellOutUnits} />
       </div>
 
       <div className="dashv2-grid-2">
-        <ChartCard title={t('charts.stockHealth.title')} subtitle={t('charts.stockHealth.subtitle')} dataset={stockDataset}
+        <ChartCard to={links.stockHealth} title={t('charts.stockHealth.title')} subtitle={t('charts.stockHealth.subtitle')} dataset={stockDataset}
           legend={[
             { label: statusLabels.inStock, color: STATUS.in_stock },
             { label: statusLabels.stockDisponible, color: STATUS.stock_disponible },
@@ -132,12 +136,12 @@ export default function GeneralManagementDashboard() {
           />
         </ChartCard>
 
-        <ChartCard title={t('charts.regionalHealth.title')} subtitle={t('charts.regionalHealth.subtitle')} dataset={regionDataset}>
+        <ChartCard to={links.stockHealth} title={t('charts.regionalHealth.title')} subtitle={t('charts.regionalHealth.subtitle')} dataset={regionDataset}>
           <BarChart maxValue={100} unit="%" data={regionHealth} />
         </ChartCard>
       </div>
 
-      <ChartCard title={t('charts.availabilityTrend.title')} subtitle={t('charts.availabilityTrend.subtitle')} dataset={trendDataset}>
+      <ChartCard to={links.stockHealth} title={t('charts.availabilityTrend.title')} subtitle={t('charts.availabilityTrend.subtitle')} dataset={trendDataset}>
         <TrendChart data={trend} unit="%" maxValue={100} />
       </ChartCard>
 

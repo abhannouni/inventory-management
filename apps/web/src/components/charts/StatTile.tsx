@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import CardLink from '../ui/CardLink';
 
 interface StatTileProps {
   label: string;
@@ -8,6 +9,8 @@ interface StatTileProps {
   /** Reserved status tint for the value — only when the number *means* good/bad. */
   tone?: 'default' | 'good' | 'warning' | 'critical';
   icon?: ReactNode;
+  /** Makes the whole tile a link. */
+  to?: string;
 }
 
 /**
@@ -24,6 +27,7 @@ export default function StatTile({
   hint,
   tone = 'default',
   icon,
+  to,
 }: StatTileProps) {
   return (
     <div className="stat-tile">
@@ -38,6 +42,7 @@ export default function StatTile({
       </div>
 
       {hint && <div className="stat-tile-hint">{hint}</div>}
+      <CardLink to={to} label={`${label}: ${value}${unit ?? ''}`} />
     </div>
   );
 }

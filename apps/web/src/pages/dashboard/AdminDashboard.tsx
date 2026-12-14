@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '../../hooks/useAppDispatch';
 import { fetchVisitsReport } from '../../store/slices/reportsSlice';
@@ -12,6 +12,7 @@ import DonutChart from '../../components/charts/DonutChart';
 import BarChart from '../../components/charts/BarChart';
 import TrendChart from '../../components/charts/TrendChart';
 import { STATUS } from '../../components/charts/tokens';
+import CardLink from '../../components/ui/CardLink';
 import Badge from '../../components/ui/Badge';
 import { GreetingHeader, StatCard, SectionTitle, DashCard } from './shared';
 import { StoreIcon, ProductIcon, UsersIcon, TargetIcon } from './icons';
@@ -21,13 +22,14 @@ import {
   stockoutsByStore,
   visitsTrend,
 } from './metrics';
+import { useDashboardLinks } from './useDashboardLinks';
 import type { ExportDataset } from '../../utils/export';
 
 export default function AdminDashboard() {
   const { t, i18n } = useTranslation('dashboard');
   const { t: tCommon } = useTranslation('common');
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
+  const links = useDashboardLinks();
   const { visitsReport } = useAppSelector((s) => s.reports);
   const { items: stores } = useAppSelector((s) => s.stores);
   const { items: products } = useAppSelector((s) => s.products);
@@ -85,10 +87,10 @@ export default function AdminDashboard() {
   };
 
   const quickActions = [
-    { label: t('quickActions.manageUsers'), icon: <UsersIcon />, path: '/users' },
-    { label: t('quickActions.manageStores'), icon: <StoreIcon />, path: '/stores' },
-    { label: t('quickActions.manageStock'), icon: <ProductIcon />, path: '/product-stores' },
-    { label: t('quickActions.schedule'), icon: <TargetIcon />, path: '/visits?tab=plans' },
+    { label: t('quickActions.manageUsers'), icon: <UsersIcon />, to: links.users },
+    { label: t('quickActions.manageStores'), icon: <StoreIcon />, to: links.stores },
+    { label: t('quickActions.manageStock'), icon: <ProductIcon />, to: links.stock },
+    { label: t('quickActions.schedule'), icon: <TargetIcon />, to: links.planning },
   ];
 
   return (
@@ -96,14 +98,14 @@ export default function AdminDashboard() {
       <GreetingHeader subtitle={t('admin.subtitle')} />
 
       <div className="dashv2-hero-grid">
-        <StatCard label={t('kpis.stores')} value={stores.length} dark delay={0} change={t('kpis.storesHint')} icon={<StoreIcon />} />
-        <StatCard label={t('kpis.products')} value={products.length} delay={0.06} tone="teal" change={t('kpis.productsHint')} icon={<ProductIcon />} />
-        <StatCard label={t('kpis.teamMembers')} value={usersMeta.total} delay={0.12} tone="violet" change={t('kpis.teamMembersHint')} icon={<UsersIcon />} />
-        <StatCard label={t('kpis.availability')} value={availability} delay={0.18} tone="amber" change={t('kpis.availabilityHint')} icon={<TargetIcon />} />
+        <StatCard label={t('kpis.stores')} to={links.stores} value={stores.length} dark delay={0} change={t('kpis.storesHint')} icon={<StoreIcon />} />
+        <StatCard label={t('kpis.products')} to={links.products} value={products.length} delay={0.06} tone="teal" change={t('kpis.productsHint')} icon={<ProductIcon />} />
+        <StatCard label={t('kpis.teamMembers')} to={links.users} value={usersMeta.total} delay={0.12} tone="violet" change={t('kpis.teamMembersHint')} icon={<UsersIcon />} />
+        <StatCard label={t('kpis.availability')} to={links.stockHealth} value={availability} delay={0.18} tone="amber" change={t('kpis.availabilityHint')} icon={<TargetIcon />} />
       </div>
 
       <div className="dashv2-grid-2">
-        <ChartCard title={t('charts.stockHealth.title')} subtitle={t('charts.stockHealth.subtitle')} dataset={stockDataset}
+        <ChartCard to={links.stockHealth} title={t('charts.stockHealth.title')} subtitle={t('charts.stockHealth.subtitle')} dataset={stockDataset}
           legend={[
             { label: statusLabels.inStock, color: STATUS.in_stock },
             { label: statusLabels.stockDisponible, color: STATUS.stock_disponible },
@@ -123,19 +125,19 @@ export default function AdminDashboard() {
           />
         </ChartCard>
 
-        <ChartCard title={t('charts.storesAttention.title')} subtitle={t('charts.storesAttention.subtitle')} dataset={storesDataset}>
-          <BarChart data={topStockoutStores.map((s) => ({ label: s.label, value: s.value }))} />
+        <ChartCard to={links.stockHealth} title={t('charts.storesAttention.title')} subtitle={t('charts.storesAttention.subtitle')} dataset={storesDataset}>
+          <BarChart data={topStockoutStores.map((s) => ({ label: s.label, value: s.value, to: links.store(s.id) }))} />
         </ChartCard>
       </div>
 
-      <ChartCard title={t('charts.visitActivityTrend.title')} subtitle={t('charts.visitActivityTrend.subtitle')} dataset={trendDataset}>
+      <ChartCard to={links.visitHistory} title={t('charts.visitActivityTrend.title')} subtitle={t('charts.visitActivityTrend.subtitle')} dataset={trendDataset}>
         <TrendChart data={activityTrend} unit={` ${t('charts.visitsUnit')}`} />
       </ChartCard>
 
       <SectionTitle>{t('admin.sectionTitle')}</SectionTitle>
 
       <div className="dashv2-grid-2">
-        <DashCard title={t('team.titleMembers')} subtitle={t('admin.teamSubtitle')} action={{ label: t('team.viewAll'), onClick: () => navigate('/users') }}>
+        <DashCard title={t('team.titleMembers')} subtitle={t('admin.teamSubtitle')} action={{ label: t('team.viewAll'), to: links.users }}>
           {users.length === 0 ? (
             <p className="dashv2-card-empty">{t('team.empty')}</p>
           ) : (
@@ -157,6 +159,7 @@ export default function AdminDashboard() {
                 <Badge variant={u.role === 'merchandiser' ? 'success' : u.role === 'supervisor' ? 'warning' : 'primary'}>
                   {tCommon(`roles.${u.role}`)}
                 </Badge>
+                <CardLink to={links.users} label={u.full_name} />
               </motion.div>
             ))
           )}
@@ -164,11 +167,11 @@ export default function AdminDashboard() {
 
         <DashCard title={t('quickActions.title')} subtitle={t('quickActions.subtitle')}>
           <div className="dashv2-actions-grid">
-            {quickActions.map((a) => (
-              <button key={a.path} className="dashv2-action-btn" onClick={() => navigate(a.path)}>
+            {quickActions.map((a) => a.to && (
+              <Link key={a.to} className="dashv2-action-btn" to={a.to}>
                 <span className="dashv2-action-icon">{a.icon}</span>
                 <span className="dashv2-action-label">{a.label}</span>
-              </button>
+              </Link>
             ))}
           </div>
         </DashCard>

@@ -24,6 +24,7 @@ import {
   recentStockoutVisits,
 } from './metrics';
 import { formatDate } from '../../utils/format';
+import { useDashboardLinks } from './useDashboardLinks';
 import type { ExportDataset } from '../../utils/export';
 import type { VisitReport } from '../../types';
 
@@ -31,6 +32,7 @@ export default function SuperAdminDashboard() {
   const { t, i18n } = useTranslation('dashboard');
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const links = useDashboardLinks();
   const { visitsReport } = useAppSelector((s) => s.reports);
   const { items: stores } = useAppSelector((s) => s.stores);
   const { items: products } = useAppSelector((s) => s.products);
@@ -120,6 +122,7 @@ export default function SuperAdminDashboard() {
       <div className="dashv2-hero-grid">
         <StatCard
           label={t('kpis.stores')}
+          to={links.stores}
           value={stores.length}
           dark
           delay={0}
@@ -128,6 +131,7 @@ export default function SuperAdminDashboard() {
         />
         <StatCard
           label={t('kpis.products')}
+          to={links.products}
           value={products.length}
           delay={0.06}
           tone="teal"
@@ -136,6 +140,7 @@ export default function SuperAdminDashboard() {
         />
         <StatCard
           label={t('kpis.users')}
+          to={links.users}
           value={usersMeta.total}
           delay={0.12}
           tone="violet"
@@ -144,6 +149,7 @@ export default function SuperAdminDashboard() {
         />
         <StatCard
           label={t('kpis.availability')}
+          to={links.stockHealth}
           value={availability}
           delay={0.18}
           tone="amber"
@@ -152,6 +158,7 @@ export default function SuperAdminDashboard() {
         />
         <StatCard
           label={t('kpis.stockouts')}
+          to={links.stockHealth}
           value={totals.outOfStock}
           delay={0.24}
           tone="rose"
@@ -164,6 +171,7 @@ export default function SuperAdminDashboard() {
 
       <div className="dashv2-grid-2">
         <ChartCard
+          to={links.stockHealth}
           title={t('charts.stockHealth.title')}
           subtitle={t('charts.stockHealth.subtitle')}
           dataset={stockDataset}
@@ -187,6 +195,7 @@ export default function SuperAdminDashboard() {
         </ChartCard>
 
         <ChartCard
+          to={links.stockHealth}
           title={t('charts.stockoutTrend.title')}
           subtitle={t('charts.stockoutTrend.subtitle')}
           dataset={trendDataset}
@@ -197,6 +206,7 @@ export default function SuperAdminDashboard() {
 
       <div className="dashv2-grid-2">
         <ChartCard
+          to={links.stockHealth}
           title={t('charts.storesAttention.title')}
           subtitle={t('charts.storesAttention.subtitle')}
           dataset={storesDataset}
@@ -206,11 +216,13 @@ export default function SuperAdminDashboard() {
               label: s.label,
               value: s.value,
               hint: t('charts.storeHint', { visits: s.visits }),
+              to: links.store(s.id),
             }))}
           />
         </ChartCard>
 
         <ChartCard
+          to={links.stockHealth}
           title={t('charts.regionalHealth.title')}
           subtitle={t('charts.regionalHealth.subtitle')}
           dataset={regionDataset}
@@ -220,6 +232,7 @@ export default function SuperAdminDashboard() {
       </div>
 
       <ChartCard
+        to={links.visitHistory}
         title={t('charts.recentStockouts.title')}
         subtitle={t('charts.recentStockouts.subtitle')}
         dataset={stockoutVisitsDataset}

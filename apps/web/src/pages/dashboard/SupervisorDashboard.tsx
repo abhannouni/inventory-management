@@ -10,6 +10,7 @@ import ChartCard from '../../components/charts/ChartCard';
 import DonutChart from '../../components/charts/DonutChart';
 import BarChart from '../../components/charts/BarChart';
 import { STATUS } from '../../components/charts/tokens';
+import CardLink from '../../components/ui/CardLink';
 import Badge from '../../components/ui/Badge';
 import { GreetingHeader, StatCard, SectionTitle, DashCard, TimeTracker } from './shared';
 import { AVATAR_COLORS } from './constants';
@@ -22,6 +23,7 @@ import {
   recentVisits,
 } from './metrics';
 import { formatDate, formatDateOnly } from '../../utils/format';
+import { useDashboardLinks } from './useDashboardLinks';
 import type { ExportDataset } from '../../utils/export';
 
 export default function SupervisorDashboard() {
@@ -29,6 +31,7 @@ export default function SupervisorDashboard() {
   const { t: tCommon } = useTranslation('common');
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const links = useDashboardLinks();
   const { visitsReport } = useAppSelector((s) => s.reports);
   const activeVisit = useAppSelector((s) => s.visits.active);
   const { upcoming: schedules } = useAppSelector((s) => s.visitPlans);
@@ -87,14 +90,14 @@ export default function SupervisorDashboard() {
       <GreetingHeader subtitle={t('supervisor.subtitle')} />
 
       <div className="dashv2-hero-grid">
-        <StatCard label={t('kpis.myStores')} value={myStores} dark delay={0} change={t('kpis.myStoresHint')} icon={<StoreIcon />} />
-        <StatCard label={t('kpis.teamCheckins')} value={checkinsThisWeek} delay={0.06} tone="teal" change={t('kpis.teamCheckinsHint')} icon={<VisitIcon />} />
-        <StatCard label={t('kpis.availability')} value={availability} delay={0.12} tone="amber" change={t('kpis.availabilityHint')} icon={<TargetIcon />} />
-        <StatCard label={t('kpis.openIssues')} value={totals.outOfStock} delay={0.18} tone="rose" change={t('kpis.openIssuesHint')} icon={<AlertIcon />} />
+        <StatCard label={t('kpis.myStores')} to={links.stores} value={myStores} dark delay={0} change={t('kpis.myStoresHint')} icon={<StoreIcon />} />
+        <StatCard label={t('kpis.teamCheckins')} to={links.visitHistory} value={checkinsThisWeek} delay={0.06} tone="teal" change={t('kpis.teamCheckinsHint')} icon={<VisitIcon />} />
+        <StatCard label={t('kpis.availability')} to={links.stockHealth} value={availability} delay={0.12} tone="amber" change={t('kpis.availabilityHint')} icon={<TargetIcon />} />
+        <StatCard label={t('kpis.openIssues')} to={links.stockHealth} value={totals.outOfStock} delay={0.18} tone="rose" change={t('kpis.openIssuesHint')} icon={<AlertIcon />} />
       </div>
 
       <div className="dashv2-grid-2">
-        <ChartCard title={t('charts.stockHealth.title')} subtitle={t('charts.stockHealth.myStoresSubtitle')} dataset={stockDataset}
+        <ChartCard to={links.stockHealth} title={t('charts.stockHealth.title')} subtitle={t('charts.stockHealth.myStoresSubtitle')} dataset={stockDataset}
           legend={[
             { label: statusLabels.inStock, color: STATUS.in_stock },
             { label: statusLabels.stockDisponible, color: STATUS.stock_disponible },
@@ -114,15 +117,15 @@ export default function SupervisorDashboard() {
           />
         </ChartCard>
 
-        <ChartCard title={t('charts.storesAttention.title')} subtitle={t('charts.storesAttention.subtitle')} dataset={storesDataset}>
-          <BarChart data={topStockoutStores.map((s) => ({ label: s.label, value: s.value }))} />
+        <ChartCard to={links.stores} title={t('charts.storesAttention.title')} subtitle={t('charts.storesAttention.subtitle')} dataset={storesDataset}>
+          <BarChart data={topStockoutStores.map((s) => ({ label: s.label, value: s.value, to: links.store(s.id) }))} />
         </ChartCard>
       </div>
 
       <SectionTitle>{t('supervisor.sectionTitle')}</SectionTitle>
 
       <div className="dashv2-grid-2">
-        <DashCard title={t('supervisor.teamActivityTitle')} subtitle={t('supervisor.teamActivitySubtitle')} action={{ label: t('team.viewAll'), onClick: () => navigate('/visits') }}>
+        <DashCard title={t('supervisor.teamActivityTitle')} subtitle={t('supervisor.teamActivitySubtitle')} action={{ label: t('team.viewAll'), to: links.visitHistory }}>
           {teamActivity.length === 0 ? (
             <p className="dashv2-card-empty">{t('team.empty')}</p>
           ) : (
@@ -154,7 +157,7 @@ export default function SupervisorDashboard() {
         <div>
           <TimeTracker visit={activeVisit} />
           <div style={{ marginTop: 16 }}>
-            <DashCard title={t('schedule.upcomingTitle')} subtitle={t('schedule.upcomingSubtitle')} action={{ label: t('team.viewAll'), onClick: () => navigate('/visits?tab=planning') }}>
+            <DashCard title={t('schedule.upcomingTitle')} subtitle={t('schedule.upcomingSubtitle')} action={{ label: t('team.viewAll'), to: links.planning }}>
               {upcoming.length === 0 ? (
                 <p className="dashv2-card-empty">{t('schedule.empty')}</p>
               ) : (
@@ -165,6 +168,7 @@ export default function SupervisorDashboard() {
                       <div className="dashv2-mini-title">{s.store?.name ?? '—'}</div>
                       <div className="dashv2-mini-meta">{formatDateOnly(s.planned_date.slice(0, 10), i18n.language)}{s.planned_time && ` · ${s.planned_time}`}</div>
                     </div>
+                    <CardLink to={links.planning} label={s.store?.name ?? t('schedule.upcomingTitle')} />
                   </div>
                 ))
               )}

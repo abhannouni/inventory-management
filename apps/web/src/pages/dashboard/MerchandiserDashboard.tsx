@@ -6,10 +6,12 @@ import { useAppDispatch, useAppSelector } from '../../hooks/useAppDispatch';
 import { fetchVisitsReport } from '../../store/slices/reportsSlice';
 import { fetchActiveVisit } from '../../store/slices/visitsSlice';
 import { fetchUpcomingPlanned } from '../../store/slices/visitPlansSlice';
+import CardLink from '../../components/ui/CardLink';
 import StatusBar from '../../components/charts/StatusBar';
 import { GreetingHeader, StatCard, DashCard, TimeTracker } from './shared';
 import { VisitIcon, CheckCircleIcon, TargetIcon, AlertIcon, CalendarIcon } from './icons';
 import { aggregateStockTotals, availabilityPct, visitsSince, recentVisits } from './metrics';
+import { useDashboardLinks } from './useDashboardLinks';
 import { formatDate, formatDateOnly } from '../../utils/format';
 
 const CHART_FILL = ['light', 'primary', 'accent', 'primary', 'light', 'medium', 'light'] as const;
@@ -62,6 +64,7 @@ export default function MerchandiserDashboard() {
   const { t, i18n } = useTranslation('dashboard');
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const links = useDashboardLinks();
   const { visitsReport } = useAppSelector((s) => s.reports);
   const activeVisit = useAppSelector((s) => s.visits.active);
   const { upcoming: schedules } = useAppSelector((s) => s.visitPlans);
@@ -96,18 +99,18 @@ export default function MerchandiserDashboard() {
       <GreetingHeader subtitle={t('merchandiser.subtitle')} />
 
       <div className="dashv2-hero-grid">
-        <StatCard label={t('kpis.myVisits')} value={visitsReport.length} dark delay={0} change={t('kpis.myVisitsHint')} icon={<VisitIcon />} />
-        <StatCard label={t('kpis.completedThisWeek')} value={completedThisWeek} delay={0.06} tone="teal" change={t('kpis.completedThisWeekHint')} icon={<CheckCircleIcon />} />
-        <StatCard label={t('kpis.myScore')} value={availability} delay={0.12} tone="amber" change={t('kpis.myScoreHint')} icon={<TargetIcon />} />
-        <StatCard label={t('kpis.myStockouts')} value={totals.outOfStock} delay={0.18} tone="rose" change={t('kpis.myStockoutsHint')} icon={<AlertIcon />} />
+        <StatCard label={t('kpis.myVisits')} to={links.visitHistory} value={visitsReport.length} dark delay={0} change={t('kpis.myVisitsHint')} icon={<VisitIcon />} />
+        <StatCard label={t('kpis.completedThisWeek')} to={links.visitHistory} value={completedThisWeek} delay={0.06} tone="teal" change={t('kpis.completedThisWeekHint')} icon={<CheckCircleIcon />} />
+        <StatCard label={t('kpis.myScore')} to={links.stockHealth} value={availability} delay={0.12} tone="amber" change={t('kpis.myScoreHint')} icon={<TargetIcon />} />
+        <StatCard label={t('kpis.myStockouts')} to={links.stockHealth} value={totals.outOfStock} delay={0.18} tone="rose" change={t('kpis.myStockoutsHint')} icon={<AlertIcon />} />
       </div>
 
       <div className="dashv2-grid-2">
-        <DashCard title={t('merchandiser.weeklyTitle')} subtitle={t('merchandiser.weeklySubtitle')} delay={0.24}>
+        <DashCard title={t('merchandiser.weeklyTitle')} subtitle={t('merchandiser.weeklySubtitle')} action={{ label: t('recentVisits.seeAll'), to: links.visitHistory }} delay={0.24}>
           <WeeklyCheckins dates={visitsReport.map((v) => v.checkin_at)} />
         </DashCard>
 
-        <DashCard title={t('merchandiser.myAuditsTitle')} subtitle={t('merchandiser.myAuditsSubtitle')} delay={0.28}>
+        <DashCard title={t('merchandiser.myAuditsTitle')} subtitle={t('merchandiser.myAuditsSubtitle')} action={{ label: t('recentVisits.seeAll'), to: links.audits }} delay={0.28}>
           {totals.total === 0 ? (
             <p className="dashv2-card-empty">{t('merchandiser.noAudits')}</p>
           ) : (
@@ -129,7 +132,7 @@ export default function MerchandiserDashboard() {
         <div>
           <TimeTracker visit={activeVisit} />
           <div style={{ marginTop: 16 }}>
-            <DashCard title={t('schedule.upcomingTitle')} subtitle={t('schedule.upcomingSubtitle')} action={{ label: t('team.viewAll'), onClick: () => navigate('/visits?tab=planning') }}>
+            <DashCard title={t('schedule.upcomingTitle')} subtitle={t('schedule.upcomingSubtitle')} action={{ label: t('team.viewAll'), to: links.planning }}>
               {upcoming.length === 0 ? (
                 <p className="dashv2-card-empty">{t('schedule.empty')}</p>
               ) : (
@@ -140,6 +143,7 @@ export default function MerchandiserDashboard() {
                       <div className="dashv2-mini-title">{s.store?.name ?? '—'}</div>
                       <div className="dashv2-mini-meta">{formatDateOnly(s.planned_date.slice(0, 10), i18n.language)}{s.planned_time && ` · ${s.planned_time}`}</div>
                     </div>
+                    <CardLink to={links.planning} label={s.store?.name ?? t('schedule.upcomingTitle')} />
                   </div>
                 ))
               )}
@@ -147,7 +151,7 @@ export default function MerchandiserDashboard() {
           </div>
         </div>
 
-        <DashCard title={t('recentVisits.title')} subtitle={t('merchandiser.recentSubtitle')} action={{ label: t('recentVisits.seeAll'), onClick: () => navigate('/visits') }}>
+        <DashCard title={t('recentVisits.title')} subtitle={t('merchandiser.recentSubtitle')} action={{ label: t('recentVisits.seeAll'), to: links.visitHistory }}>
           {latest.length === 0 ? (
             <p className="dashv2-card-empty">{t('recentVisits.empty')}</p>
           ) : (

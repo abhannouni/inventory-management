@@ -1,8 +1,10 @@
 import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '../../hooks/useAppDispatch';
 import { useCountUp } from '../../hooks/useCountUp';
+import CardLink from '../../components/ui/CardLink';
+import { useDashboardLinks } from './useDashboardLinks';
 import { useVisitTimer } from '../../hooks/useVisitTimer';
 import { formatDuration } from '../../utils/format';
 import type { Visit } from '../../types';
@@ -66,6 +68,7 @@ export function StatCard({
   delay,
   change,
   tone,
+  to,
 }: {
   label: string;
   value: number;
@@ -74,6 +77,8 @@ export function StatCard({
   delay: number;
   change?: string;
   tone?: 'teal' | 'violet' | 'amber' | 'rose';
+  /** Page this figure leads to; omitted when the user can't open it. */
+  to?: string;
 }) {
   const displayed = useCountUp(value);
   return (
@@ -88,6 +93,7 @@ export function StatCard({
       <div className="sc-label">{label}</div>
       <div className="sc-value">{displayed}</div>
       {change && <div className="sc-change">{change}</div>}
+      <CardLink to={to} label={`${label}: ${value}`} />
     </motion.div>
   );
 }
@@ -100,6 +106,7 @@ export function StatCard({
 export function TimeTracker({ visit }: { visit: Visit | null }) {
   const { t } = useTranslation('dashboard');
   const navigate = useNavigate();
+  const links = useDashboardLinks();
   const elapsed = useVisitTimer(visit);
   const running = visit?.status === 'open';
 
@@ -120,12 +127,13 @@ export function TimeTracker({ visit }: { visit: Visit | null }) {
       </motion.div>
       {running && (
         <div className="tt-controls">
-          <button className="tt-btn tt-btn-stop" onClick={() => navigate('/visits')}>
+          <button className="tt-btn tt-btn-stop" onClick={() => navigate('/visits?tab=visit')}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2" /></svg>
             {t('timeTracker.checkout')}
           </button>
         </div>
       )}
+      {!running && <CardLink to={links.currentVisit} label={t('timeTracker.title')} />}
     </div>
   );
 }
@@ -145,7 +153,8 @@ export function DashCard({
 }: {
   title: string;
   subtitle?: string;
-  action?: { label: string; onClick: () => void };
+  /** Hidden when `to` is undefined, i.e. the user can't open the page. */
+  action?: { label: string; to?: string };
   children: React.ReactNode;
   delay?: number;
 }) {
@@ -161,10 +170,10 @@ export function DashCard({
           <div className="dashv2-card-title">{title}</div>
           {subtitle && <div className="dashv2-card-sub">{subtitle}</div>}
         </div>
-        {action && (
-          <button className="dashv2-card-link" onClick={action.onClick}>
+        {action?.to && (
+          <Link className="dashv2-card-link" to={action.to}>
             {action.label}
-          </button>
+          </Link>
         )}
       </div>
       {children}
