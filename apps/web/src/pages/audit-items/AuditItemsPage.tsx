@@ -88,7 +88,12 @@ export default function AuditItemsPage() {
   const hasFilters = !!(filterStore || filterFrom || filterTo);
   const resetFilters = () => { setFilterStore(''); setFilterFrom(''); setFilterTo(''); };
 
-  const displayedItems = filterVisit ? items : [];
+  // Saving for another visit also puts its items in the store; never mix visits,
+  // or the same product shows up twice.
+  const displayedItems = useMemo(
+    () => (filterVisit ? items.filter((i) => i.visit_id === filterVisit) : []),
+    [items, filterVisit],
+  );
   const { pageItems, meta, setPage, setLimit } = useClientPagination(displayedItems);
 
   const handleCreate = async (data: any) => {
@@ -100,6 +105,7 @@ export default function AuditItemsPage() {
       const res = await dispatch(updateAuditItem({ id: duplicateId, payload }));
       if (updateAuditItem.fulfilled.match(res)) {
         toast.success(t('toasts.updateSuccess'));
+        setFilterVisit(payload.visit_id);
         setCreateOpen(false);
       } else {
         toast.error(res.payload as string || t('toasts.updateError'));
@@ -109,6 +115,7 @@ export default function AuditItemsPage() {
     const res = await dispatch(createAuditItem(payload));
     if (createAuditItem.fulfilled.match(res)) {
       toast.success(t('toasts.createSuccess'));
+      setFilterVisit(payload.visit_id);
       setCreateOpen(false);
     } else {
       toast.error(res.payload as string || t('toasts.createError'));
@@ -119,6 +126,7 @@ export default function AuditItemsPage() {
     const res = await dispatch(bulkUpsertAuditItems(data));
     if (bulkUpsertAuditItems.fulfilled.match(res)) {
       toast.success(t('toasts.bulkSuccess', { count: res.payload.length }));
+      setFilterVisit(data.visit_id);
       setBulkOpen(false);
     } else {
       toast.error(res.payload as string || t('toasts.bulkError'));
@@ -264,7 +272,7 @@ export default function AuditItemsPage() {
       </Modal>
 
       <Modal open={bulkOpen} onClose={() => setBulkOpen(false)} title={t('modals.bulkTitle')} size="lg">
-        <BulkAuditForm visits={visits} onSubmit={handleBulk} onCancel={() => setBulkOpen(false)} />
+        <BulkAuditForm visits={visits} defaultVisitId={filterVisit} onSubmit={handleBulk} onCancel={() => setBulkOpen(false)} />
       </Modal>
 
       <ConfirmDialog

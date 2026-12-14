@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -34,6 +35,13 @@ export class AuditItemsService {
       visit.store_id,
     );
 
+    const existing = await this.prisma.auditItem.findUnique({
+      where: { visit_id_product_id: { visit_id: dto.visit_id, product_id: dto.product_id } },
+    });
+    if (existing) {
+      throw new ConflictException('This product was already audited on this visit — update the existing audit instead');
+    }
+
     const created = await this.prisma.auditItem.create({
       data: {
         visit_id: dto.visit_id,
@@ -57,6 +65,9 @@ export class AuditItemsService {
 
     // Resolve expected_qty for all products in one query
     const productIds = dto.items.map((i) => i.product_id);
+    if (new Set(productIds).size !== productIds.length) {
+      throw new BadRequestException('Each product can only be audited once per visit');
+    }
     const productStores = await this.prisma.productStore.findMany({
       where: { store_id: visit.store_id, product_id: { in: productIds } },
     });

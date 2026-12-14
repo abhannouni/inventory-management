@@ -5,9 +5,10 @@ import { useTranslation } from 'react-i18next';
 import Select from '../../components/ui/Select';
 import Button from '../../components/ui/Button';
 import { uploadApi } from '../../api/upload.api';
+import { auditItemsApi } from '../../api/audit-items.api';
 import { handleNumberInputKeyDown } from '../../utils/numberInput';
 import { useStoreProducts } from '../../hooks/useStoreProducts';
-import type { Visit } from '../../types';
+import type { AuditItem, Visit } from '../../types';
 
 interface BulkRow {
   id: number;
@@ -20,39 +21,78 @@ interface BulkRow {
 
 interface Props {
   visits: Visit[];
+  /** Pre-selects the visit the page is currently filtered on. */
+  defaultVisitId?: string;
   onSubmit: (data: any) => Promise<void>;
   onCancel: () => void;
 }
 
 let rowIdCounter = 1;
 
-export default function BulkAuditForm({ visits, onSubmit, onCancel }: Props) {
+const emptyRow = (): BulkRow => ({
+  id: rowIdCounter++, product_id: '', qty_found: 0, notes: '', photo_url: '', uploading: false,
+});
+
+export default function BulkAuditForm({ visits, defaultVisitId, onSubmit, onCancel }: Props) {
   const { t, i18n } = useTranslation('auditItems');
   const { t: tCommon } = useTranslation('common');
-  const [visitId, setVisitId] = useState('');
-  const [rows, setRows] = useState<BulkRow[]>([
-    { id: rowIdCounter++, product_id: '', qty_found: 0, notes: '', photo_url: '', uploading: false },
-  ]);
+  const [visitId, setVisitId] = useState(defaultVisitId || '');
+  const [rows, setRows] = useState<BulkRow[]>(() => [emptyRow()]);
+  const [audited, setAudited] = useState<{ visitId: string; items: AuditItem[] } | null>(null);
   const [visitError, setVisitError] = useState('');
   const [loading, setLoading] = useState(false);
   const fileRefs = useRef<Map<number, HTMLInputElement>>(new Map());
 
   // Only products assigned to the visited store can be audited there.
   const storeId = visits.find((v) => v.id === visitId)?.store_id;
-  const { products, loading: loadingProducts } = useStoreProducts(storeId);
+  const { products, loading: loadingStoreProducts } = useStoreProducts(storeId);
 
-  // Clear rows whose product isn't assigned to the newly selected visit's store.
+  // A product is audited once per visit: picking one that already has an entry
+  // edits that entry. Without this list we would overwrite it blindly, so the
+  // visit is deselected if it can't be loaded.
   useEffect(() => {
-    if (loadingProducts) return;
-    const allowed = new Set(products.map((p) => p.id));
-    setRows((r) => (r.some((row) => row.product_id && !allowed.has(row.product_id))
-      ? r.map((row) => (row.product_id && !allowed.has(row.product_id) ? { ...row, product_id: '' } : row))
-      : r));
-  }, [products, loadingProducts]);
+    if (!visitId) return;
+    let cancelled = false;
+    auditItemsApi.findAll({ visit_id: visitId })
+      .then((items) => { if (!cancelled) setAudited({ visitId, items }); })
+      .catch((err) => {
+        if (cancelled) return;
+        setVisitId('');
+        toast.error((err as Error).message);
+      });
+    return () => { cancelled = true; };
+  }, [visitId]);
 
-  const addRow = () => {
-    setRows((r) => [...r, { id: rowIdCounter++, product_id: '', qty_found: 0, notes: '', photo_url: '', uploading: false }]);
+  const loadingProducts = loadingStoreProducts || (!!visitId && audited?.visitId !== visitId);
+  const auditedByProduct = new Map(
+    (audited?.visitId === visitId ? audited.items : []).map((i) => [i.product_id, i]),
+  );
+
+  // What was entered belongs to the previous visit, so start over.
+  const changeVisit = (id: string) => {
+    setVisitId(id);
+    setVisitError('');
+    setRows([emptyRow()]);
   };
+
+  const changeProduct = (row: BulkRow, productId: string) => {
+    const existing = auditedByProduct.get(productId);
+    if (existing) {
+      updateRow(row.id, {
+        product_id: productId,
+        qty_found: existing.qty_found,
+        notes: existing.notes || '',
+        photo_url: existing.photo_url || '',
+      });
+    } else if (auditedByProduct.has(row.product_id)) {
+      // Don't carry the previous product's saved values over to this one.
+      updateRow(row.id, { product_id: productId, qty_found: 0, notes: '', photo_url: '' });
+    } else {
+      updateRow(row.id, { product_id: productId });
+    }
+  };
+
+  const addRow = () => setRows((r) => [...r, emptyRow()]);
 
   const removeRow = (id: number) => setRows((r) => r.filter((row) => row.id !== id));
 
@@ -88,7 +128,8 @@ export default function BulkAuditForm({ visits, onSubmit, onCancel }: Props) {
     const items = valid.map((r) => ({
       product_id: r.product_id,
       qty_found: r.qty_found,
-      ...(r.notes ? { notes: r.notes } : {}),
+      // Sent even when empty for an existing entry, so its notes can be cleared.
+      ...(r.notes || auditedByProduct.has(r.product_id) ? { notes: r.notes } : {}),
       ...(r.photo_url ? { photo_url: r.photo_url } : {}),
     }));
     setLoading(true);
@@ -100,8 +141,9 @@ export default function BulkAuditForm({ visits, onSubmit, onCancel }: Props) {
     value: v.id,
     label: `${v.store?.name || v.store_id} — ${new Date(v.checkin_at).toLocaleDateString(i18n.language)}`,
   }));
-  const productOptions = products.map((p) => ({ value: p.id, label: `${p.name} (${p.sku})` }));
   const filledCount = rows.filter((r) => r.product_id).length;
+  const usedProductIds = new Set(rows.map((r) => r.product_id));
+  const allProductsUsed = !!visitId && !loadingProducts && products.length > 0 && rows.length >= products.length;
 
   return (
     <form onSubmit={handleSubmit}>
@@ -109,7 +151,7 @@ export default function BulkAuditForm({ visits, onSubmit, onCancel }: Props) {
       <Select
         label={t('bulkForm.visit')}
         value={visitId}
-        onChange={(e) => { setVisitId(e.target.value); setVisitError(''); }}
+        onChange={(e) => changeVisit(e.target.value)}
         options={visitOptions}
         placeholder={t('bulkForm.selectVisit')}
         error={visitError}
@@ -156,12 +198,27 @@ export default function BulkAuditForm({ visits, onSubmit, onCancel }: Props) {
                 <select
                   className="form-select"
                   value={row.product_id}
-                  onChange={(e) => updateRow(row.id, { product_id: e.target.value })}
+                  onChange={(e) => changeProduct(row, e.target.value)}
                   disabled={!visitId || loadingProducts}
                 >
                   <option value="">{!visitId ? t('bulkForm.selectVisitFirst') : loadingProducts ? t('bulkForm.loadingProducts') : t('bulkForm.selectProduct')}</option>
-                  {productOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  {products.map((p) => {
+                    const inOtherRow = p.id !== row.product_id && usedProductIds.has(p.id);
+                    const hint = inOtherRow
+                      ? t('bulkForm.alreadyInList')
+                      : auditedByProduct.has(p.id) ? t('bulkForm.alreadyAudited') : '';
+                    return (
+                      <option key={p.id} value={p.id} disabled={inOtherRow}>
+                        {`${p.name} (${p.sku})${hint && ` — ${hint}`}`}
+                      </option>
+                    );
+                  })}
                 </select>
+                {auditedByProduct.has(row.product_id) && (
+                  <div className="audit-duplicate-notice" style={{ marginTop: 8, marginBottom: 0 }}>
+                    <div>{t('bulkForm.updateNotice')}</div>
+                  </div>
+                )}
               </div>
 
               {/* Qty stepper */}
@@ -238,6 +295,7 @@ export default function BulkAuditForm({ visits, onSubmit, onCancel }: Props) {
         <button
           type="button"
           onClick={addRow}
+          disabled={allProductsUsed}
           style={{
             width: '100%',
             padding: '14px',
@@ -247,7 +305,8 @@ export default function BulkAuditForm({ visits, onSubmit, onCancel }: Props) {
             color: 'var(--primary)',
             fontSize: 14,
             fontWeight: 700,
-            cursor: 'pointer',
+            cursor: allProductsUsed ? 'not-allowed' : 'pointer',
+            opacity: allProductsUsed ? 0.5 : 1,
             transition: 'background 0.15s',
             display: 'flex',
             alignItems: 'center',
