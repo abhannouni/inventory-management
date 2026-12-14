@@ -623,7 +623,7 @@ html[dir='rtl'] .user-menu-dropdown-item {
 .stat-card-v2.dark::before {
   content: '';
   position: absolute;
-  top: -28px; right: -28px;
+  top: -28px; inset-inline-end: -28px;
   width: 110px; height: 110px;
   border-radius: 50%;
   background: rgba(255,255,255,0.09);
@@ -632,7 +632,7 @@ html[dir='rtl'] .user-menu-dropdown-item {
 .stat-card-v2.dark::after {
   content: '';
   position: absolute;
-  bottom: -20px; left: -10px;
+  bottom: -20px; inset-inline-start: -10px;
   width: 70px; height: 70px;
   border-radius: 50%;
   background: rgba(255,255,255,0.05);
@@ -648,7 +648,9 @@ html[dir='rtl'] .user-menu-dropdown-item {
   box-shadow: 0 4px 12px rgba(0,0,0,0.08);
 }
 
+/* The end padding keeps long titles clear of the icon, in both directions. */
 .stat-card-v2 .sc-label {
+  padding-inline-end: 44px;
   font-size: 12.5px;
   font-weight: 500;
   margin-bottom: 10px;
@@ -685,7 +687,7 @@ html[dir='rtl'] .user-menu-dropdown-item {
 
 .sc-icon {
   position: absolute;
-  right: 20px;
+  inset-inline-end: 20px;
   top: 20px;
   width: 40px;
   height: 40px;
@@ -3370,7 +3372,8 @@ button.mobile-nav-item {
 @media (max-width: 640px) {
   .stat-card-v2 { padding: 16px; }
   .stat-card-v2 .sc-value { font-size: 26px; }
-  .stat-card-v2 .sc-icon { width: 32px; height: 32px; right: 12px; top: 12px; }
+  .stat-card-v2 .sc-icon { width: 32px; height: 32px; inset-inline-end: 12px; top: 12px; }
+  .stat-card-v2 .sc-label { padding-inline-end: 34px; }
   .stat-card-v2 .sc-icon svg { width: 15px; height: 15px; }
   .semi-circle-wrap svg { width: 100%; height: auto; }
   .semi-circle-legend { flex-direction: row; flex-wrap: wrap; gap: 10px; justify-content: center; }

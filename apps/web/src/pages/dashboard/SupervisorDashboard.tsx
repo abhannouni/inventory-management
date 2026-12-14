@@ -33,6 +33,7 @@ export default function SupervisorDashboard() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const links = useDashboardLinks();
+  const userId = useAppSelector((s) => s.auth.user?.id);
   const { visitsReport } = useAppSelector((s) => s.reports);
   const activeVisit = useAppSelector((s) => s.visits.active);
   const { upcoming: schedules } = useAppSelector((s) => s.visitPlans);
@@ -140,7 +141,8 @@ export default function SupervisorDashboard() {
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.1 + i * 0.05 }}
-                onClick={() => navigate(`/visits/${v.id}`)}
+                // A supervisor may only open their own visits; a teammate's leads to the store.
+                onClick={() => navigate(v.user?.id === userId ? `/visits/${v.id}` : `/stores/${v.store?.id}`)}
               >
                 <div className="team-avatar" style={{ background: AVATAR_COLORS[i % AVATAR_COLORS.length] }}>
                   {(v.user?.full_name ?? '?').charAt(0).toUpperCase()}

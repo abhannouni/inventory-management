@@ -2,6 +2,7 @@ import { Controller, Get, Param, ParseUUIDPipe, Query, UseGuards } from '@nestjs
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { User } from '@prisma/client';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { RequireAnyPermission } from '../auth/decorators/require-any-permission.decorator';
 import { RequirePermissions } from '../auth/decorators/require-permissions.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../auth/guards/permissions.guard';
@@ -15,8 +16,10 @@ import { ReportsService } from './reports.service';
 export class ReportsController {
   constructor(private readonly reportsService: ReportsService) {}
 
+  // Also feeds every role's dashboard, including roles without the Reports
+  // page. Safe to share: the rows are scoped per role in the service.
   @Get('visits')
-  @RequirePermissions('reports.read')
+  @RequireAnyPermission('reports.read', 'dashboards.read')
   @ApiOperation({
     summary: 'Visit report with per-visit summary (scoped by role)',
     description:
