@@ -102,7 +102,7 @@ export default function AdminDashboard() {
         <StatCard label={t('kpis.stores')} to={links.stores} value={stores.length} dark delay={0} change={t('kpis.storesHint')} icon={<StoreIcon />} />
         <StatCard label={t('kpis.products')} to={links.products} value={products.length} delay={0.06} tone="teal" change={t('kpis.productsHint')} icon={<ProductIcon />} />
         <StatCard label={t('kpis.teamMembers')} to={links.users} value={usersMeta.total} delay={0.12} tone="violet" change={t('kpis.teamMembersHint')} icon={<UsersIcon />} />
-        <StatCard label={t('kpis.availability')} to={links.stockHealth} value={availability} delay={0.18} tone="amber" change={t('kpis.availabilityHint')} icon={<TargetIcon />} />
+        <StatCard label={t('kpis.availability')} to={links.stockHealth} value={availability} unit="%" delay={0.18} tone="amber" change={t('kpis.availabilityHint')} icon={<TargetIcon />} />
       </div>
 
       <RepeatStockoutsCard />

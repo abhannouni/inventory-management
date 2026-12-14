@@ -1,0 +1,206 @@
+/* Visual finish of the role dashboards. Everything is scoped to
+   `.dashboard-page`, so the cards and charts shared with Reports and HR keep
+   their own look. Layout (grids, order, breakpoints) lives in components.css. */
+
+.dashboard-page {
+  --dash-ink: #21131c;
+  --dash-muted: #6f6570;
+  --dash-line: #ebe4da;
+  --dash-sand: #f8f4ee;
+  --dash-track: #f1ebe2;
+  --dash-radius: 16px;
+  --dash-shadow: 0 1px 2px rgba(49, 0, 36, .04), 0 6px 20px -8px rgba(49, 0, 36, .08);
+  --dash-shadow-hover: 0 2px 4px rgba(49, 0, 36, .05), 0 14px 30px -10px rgba(49, 0, 36, .16);
+}
+
+.dashboard-page .viz-root {
+  --viz-ink: var(--dash-ink);
+  --viz-ink-2: #51454e;
+  --viz-grid: var(--dash-line);
+}
+
+.dashboard-page .db-date-pill { margin-top: 0; }
+.dashboard-page .db-greeting-icon { border-radius: 14px; box-shadow: 0 6px 16px -6px rgba(37, 0, 27, .45); }
+
+/* ── Surfaces ─────────────────────────────────────────────────────────────── */
+.dashboard-page .stat-card-v2,
+.dashboard-page .stat-tile,
+.dashboard-page .chart-card,
+.dashboard-page .dashv2-card,
+.dashboard-page .time-tracker-card { border-radius: var(--dash-radius); }
+
+.dashboard-page .stat-card-v2.light,
+.dashboard-page .stat-tile,
+.dashboard-page .chart-card,
+.dashboard-page .dashv2-card {
+  border-color: var(--dash-line);
+  box-shadow: var(--dash-shadow);
+}
+
+.dashboard-page .stat-card-v2.light:hover,
+.dashboard-page .stat-tile:has(> .card-link:hover) {
+  border-color: #dccfbf;
+  box-shadow: var(--dash-shadow-hover);
+}
+
+/* ── Headline numbers ─────────────────────────────────────────────────────── */
+.dashboard-page .stat-card-v2 .sc-label,
+.dashboard-page .stat-tile-label { font-weight: 600; opacity: 1; }
+.dashboard-page .stat-card-v2.light .sc-label,
+.dashboard-page .stat-tile-label,
+.dashboard-page .stat-card-v2.light .sc-change { color: var(--dash-muted); }
+.dashboard-page .stat-card-v2.light .sc-value,
+.dashboard-page .stat-tile-value.tone-default { color: var(--dash-ink); }
+.dashboard-page .stat-tile-value { letter-spacing: -.5px; }
+
+.sc-unit { margin-inline-start: 3px; font-size: .55em; font-weight: 700; letter-spacing: 0; opacity: .65; }
+
+.dashboard-page .stat-card-v2.dark,
+.dashboard-page .time-tracker-card {
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(195, 185, 173, .22) 0%, rgba(195, 185, 173, 0) 55%),
+    linear-gradient(135deg, #25001b 0%, #3a0a2d 100%);
+  box-shadow: 0 10px 26px -12px rgba(37, 0, 27, .6);
+}
+.dashboard-page .stat-card-v2.dark:hover { box-shadow: 0 16px 32px -12px rgba(37, 0, 27, .65); }
+.dashboard-page .stat-card-v2.dark::before,
+.dashboard-page .stat-card-v2.dark::after,
+.dashboard-page .time-tracker-card::before,
+.dashboard-page .time-tracker-card::after { display: none; }
+.dashboard-page .stat-card-v2.dark .sc-change { color: rgba(255, 255, 255, .72); }
+
+/* Flat tinted chips: the tone still tells the cards apart without competing
+   with the number beside it. */
+.dashboard-page .sc-icon { border-radius: 12px; }
+.dashboard-page .stat-card-v2 .sc-icon,
+.dashboard-page .stat-card-v2.light .sc-icon[class*='tone-'] { box-shadow: none; }
+.dashboard-page .stat-card-v2.dark .sc-icon { background: rgba(255, 255, 255, .13); }
+.dashboard-page .stat-card-v2.light .sc-icon { background: var(--primary-light); color: var(--primary); }
+.dashboard-page .stat-card-v2.light .sc-icon.tone-teal { background: #e2f3f0; color: #0f766e; }
+.dashboard-page .stat-card-v2.light .sc-icon.tone-violet { background: #eee9fb; color: #6d28d9; }
+.dashboard-page .stat-card-v2.light .sc-icon.tone-amber { background: #fbefd8; color: #b45309; }
+.dashboard-page .stat-card-v2.light .sc-icon.tone-rose { background: #fce8e6; color: #b91c1c; }
+
+/* ── Section titles ───────────────────────────────────────────────────────── */
+.dashboard-page .dashv2-section-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--dash-muted);
+  font-size: 12px;
+  letter-spacing: .06em;
+}
+.dashboard-page .dashv2-section-title::after { content: ''; flex: 1; height: 1px; background: #e4dbcf; }
+
+/* ── Cards: headers, actions, equal heights within a pair ─────────────────── */
+.dashboard-page .dashv2-grid-2 { align-items: stretch; }
+.dashboard-page .dashv2-grid-2 > .chart-card { display: flex; flex-direction: column; }
+.dashboard-page .dashv2-grid-2 > .chart-card > .chart-card-capture { flex: 1; display: flex; flex-direction: column; }
+.dashboard-page .dashv2-grid-2 > .chart-card .chart-card-body { flex: 1; }
+.dashboard-page .chart-card-body:has(> .donut-chart) { display: grid; place-items: center; }
+
+.dashboard-page .dashv2-card-title,
+.dashboard-page .chart-card-title { color: var(--dash-ink); letter-spacing: -.15px; }
+.dashboard-page .dashv2-card-sub,
+.dashboard-page .chart-card-sub { color: var(--dash-muted); }
+.dashboard-page .chart-card-head { padding: 20px 20px 12px; }
+.dashboard-page .chart-legend { padding: 0 20px 10px; }
+.dashboard-page .chart-card-body { padding: 4px 20px 20px; }
+
+.dashboard-page .chart-toggle,
+.dashboard-page .dl button { font-family: inherit; }
+.dashboard-page .chart-toggle,
+.dashboard-page .dl-trigger:not(:hover) { border-color: var(--dash-line); }
+.dashboard-page .chart-toggle { color: var(--dash-muted); }
+.dashboard-page .chart-toggle:hover,
+.dashboard-page .chart-toggle.is-active { color: var(--primary); border-color: var(--accent); }
+
+.dashboard-page .dashv2-card-link {
+  padding: 5px 10px;
+  margin-inline-end: -10px;
+  font-family: inherit;
+  border-radius: 8px;
+  transition: background .15s ease;
+}
+.dashboard-page .dashv2-card-link:hover { background: var(--primary-light); }
+.dashboard-page .dashv2-card-link:focus-visible { outline: 2px solid var(--primary); }
+.dashboard-page .repeat-stockouts-more { margin-inline: auto; }
+.dashboard-page .dashv2-card-empty { color: var(--dash-muted); }
+
+/* ── Charts ───────────────────────────────────────────────────────────────── */
+.dashboard-page .bar-track,
+.dashboard-page .status-bar-track { background: var(--dash-track); box-shadow: none; }
+.dashboard-page .bar-track { height: 8px; }
+.dashboard-page .chart-legend-swatch { border-radius: 50%; }
+.dashboard-page .donut-center-value { font-size: 28px; letter-spacing: -.5px; }
+.dashboard-page .bar-hint { color: var(--dash-muted); }
+
+/* ── Rows: one shared hover, bled to the card padding so text stays aligned ─ */
+.dashboard-page .team-row,
+.dashboard-page .quick-list-item,
+.dashboard-page .dashv2-mini-row,
+.dashboard-page .visit-row {
+  margin-inline: -10px;
+  padding-inline: 10px;
+  border-bottom-color: #f3eee6;
+  transition: background .15s ease;
+}
+.dashboard-page .team-row:hover,
+.dashboard-page .quick-list-item:hover,
+.dashboard-page .dashv2-mini-row:hover,
+.dashboard-page .visit-row:hover { background: var(--dash-sand); border-radius: 10px; }
+.dashboard-page .team-row:hover .team-name,
+.dashboard-page .dashv2-mini-row:hover .dashv2-mini-title { text-decoration: none; }
+
+.dashboard-page .team-name,
+.dashboard-page .quick-list-name,
+.dashboard-page .dashv2-mini-title { font-size: 13px; font-weight: 600; color: var(--dash-ink); }
+.dashboard-page .team-role,
+.dashboard-page .quick-list-meta,
+.dashboard-page .dashv2-mini-meta,
+.dashboard-page .visit-row-meta { font-size: 11.5px; color: var(--dash-muted); }
+.dashboard-page .team-avatar { box-shadow: none; }
+.dashboard-page .dashv2-mini-icon { border-radius: 10px; }
+.dashboard-page .dashv2-mini-icon svg { width: 16px; height: 16px; }
+.dashboard-page .quick-dot { box-shadow: 0 0 0 3px var(--dash-track); }
+.dashboard-page .badge { font-weight: 600; white-space: nowrap; }
+
+/* ── Repeated stockouts: the one card allowed to raise its voice ──────────── */
+.dashboard-page .repeat-stockouts.has-alerts .dashv2-card {
+  border: 1px solid #f1c9c5;
+  background: linear-gradient(#fff5f4, #fff 96px);
+}
+.dashboard-page .dashv2-mini-icon.is-danger { background: #fce8e6; color: #b91c1c; }
+.dashboard-page .repeat-stockouts .dashv2-mini-row:hover { background: #fdf3f2; }
+
+/* ── Quick actions ────────────────────────────────────────────────────────── */
+.dashboard-page .dashv2-action-btn { background: var(--dash-sand); border-color: var(--dash-line); border-radius: 12px; }
+.dashboard-page .dashv2-action-btn:hover { background: var(--primary-light); border-color: var(--accent); }
+.dashboard-page .dashv2-action-icon { border-radius: 10px; box-shadow: none; }
+.dashboard-page .dashv2-action-label { color: var(--dash-ink); }
+
+/* ── Check-ins per day ────────────────────────────────────────────────────── */
+.week-bars { display: flex; gap: 10px; height: 132px; list-style: none; }
+.week-bar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.week-bar-plot { flex: 1; width: 100%; max-width: 44px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
+.week-bar-value { font-size: 12px; font-weight: 700; color: var(--dash-ink); }
+.week-bar-fill { width: 100%; background: var(--accent); border-radius: 4px 4px 0 0; }
+.week-bar-fill.is-empty { height: 3px; background: var(--dash-track); border-radius: 3px; }
+.week-bar-day { font-size: 11.5px; font-weight: 500; color: var(--dash-muted); }
+.week-bar.is-today .week-bar-fill:not(.is-empty) { background: var(--primary); }
+.week-bar.is-today .week-bar-day { color: var(--primary); font-weight: 700; }
+
+@media (max-width: 640px) {
+  .dashboard-page { --dash-radius: 14px; }
+  .dashboard-page .chart-card-head { padding: 16px 16px 10px; }
+  .dashboard-page .chart-legend { padding: 0 16px 8px; }
+  .dashboard-page .chart-card-body { padding: 4px 16px 16px; }
+  .dashboard-page .donut-center-value { font-size: 30px; }
+  /* The bar takes its own line here; keep the count beside the store name. */
+  .dashboard-page .visit-row-main { grid-area: 1 / 1; }
+  .dashboard-page .visit-row-main ~ .visit-row-pct { grid-row: 1; grid-column: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-page *, .dashboard-page *::before { transition: none !important; animation: none !important; }
+}

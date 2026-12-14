@@ -1,3 +1,4 @@
+import '../styles/dashboard.css';
 import { usePermissions } from '../hooks/usePermissions';
 import Spinner from '../components/ui/Spinner';
 import SuperAdminDashboard from './dashboard/SuperAdminDashboard';
@@ -13,6 +14,14 @@ import MerchandiserDashboard from './dashboard/MerchandiserDashboard';
  * pages/dashboard/ for what's shown and why).
  */
 export default function DashboardPage() {
+  return (
+    <div className="dashboard-page">
+      <RoleDashboard />
+    </div>
+  );
+}
+
+function RoleDashboard() {
   const { role } = usePermissions();
 
   switch (role) {

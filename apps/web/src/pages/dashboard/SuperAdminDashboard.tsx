@@ -152,6 +152,7 @@ export default function SuperAdminDashboard() {
           label={t('kpis.availability')}
           to={links.stockHealth}
           value={availability}
+          unit="%"
           delay={0.18}
           tone="amber"
           change={t('kpis.availabilityHint')}

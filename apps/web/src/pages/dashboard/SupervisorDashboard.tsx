@@ -94,7 +94,7 @@ export default function SupervisorDashboard() {
       <div className="dashv2-hero-grid">
         <StatCard label={t('kpis.myStores')} to={links.stores} value={myStores} dark delay={0} change={t('kpis.myStoresHint')} icon={<StoreIcon />} />
         <StatCard label={t('kpis.teamCheckins')} to={links.visitHistory} value={checkinsThisWeek} delay={0.06} tone="teal" change={t('kpis.teamCheckinsHint')} icon={<VisitIcon />} />
-        <StatCard label={t('kpis.availability')} to={links.stockHealth} value={availability} delay={0.12} tone="amber" change={t('kpis.availabilityHint')} icon={<TargetIcon />} />
+        <StatCard label={t('kpis.availability')} to={links.stockHealth} value={availability} unit="%" delay={0.12} tone="amber" change={t('kpis.availabilityHint')} icon={<TargetIcon />} />
         <StatCard label={t('kpis.openIssues')} to={links.stockHealth} value={totals.outOfStock} delay={0.18} tone="rose" change={t('kpis.openIssuesHint')} icon={<AlertIcon />} />
       </div>
 

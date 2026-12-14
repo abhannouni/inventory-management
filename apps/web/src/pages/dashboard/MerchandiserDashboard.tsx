@@ -15,49 +15,38 @@ import RepeatStockoutsCard from './RepeatStockoutsCard';
 import { useDashboardLinks } from './useDashboardLinks';
 import { formatDate, formatDateOnly } from '../../utils/format';
 
-const CHART_FILL = ['light', 'primary', 'accent', 'primary', 'light', 'medium', 'light'] as const;
-
+/** Check-ins over the last seven days, one bar per weekday, today highlighted. */
 function WeeklyCheckins({ dates }: { dates: string[] }) {
   const { t } = useTranslation('dashboard');
   const chartDays = t('weekDaysShort', { returnObjects: true }) as string[];
-  const today = new Date().getDay();
-  const counts = chartDays.map((_, i) => dates.filter((d) => new Date(d).getDay() === i).length);
+  const now = new Date();
+  // Today and the six days before it, so each weekday is counted exactly once.
+  const firstDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+  const recent = dates.map((d) => new Date(d)).filter((d) => d >= firstDay);
+  const counts = chartDays.map((_, i) => recent.filter((d) => d.getDay() === i).length);
   const max = Math.max(...counts, 1);
 
   return (
-    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 120, marginTop: 4 }}>
-      {counts.map((val, i) => {
-        const pct = Math.max((val / max) * 100, 4);
-        const isToday = i === today;
-        return (
-          <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-            <div style={{ flex: 1, width: '100%', background: 'var(--gray-100)', borderRadius: 6, overflow: 'hidden', display: 'flex', alignItems: 'flex-end' }}>
+    <ul className="week-bars">
+      {counts.map((count, i) => (
+        <li key={i} className={`week-bar${i === now.getDay() ? ' is-today' : ''}`}>
+          <div className="week-bar-plot">
+            {count > 0 && <span className="week-bar-value">{count}</span>}
+            {count > 0 ? (
               <motion.div
-                style={{
-                  width: '100%',
-                  borderRadius: 6,
-                  background: isToday
-                    ? 'var(--primary)'
-                    : CHART_FILL[i] === 'medium'
-                    ? 'var(--primary-medium)'
-                    : CHART_FILL[i] === 'accent'
-                    ? 'var(--accent)'
-                    : CHART_FILL[i] === 'light'
-                    ? 'repeating-linear-gradient(45deg,var(--gray-200),var(--gray-200) 2px,transparent 2px,transparent 7px)'
-                    : 'var(--primary)',
-                }}
+                className="week-bar-fill"
                 initial={{ height: 0 }}
-                animate={{ height: `${pct}%` }}
-                transition={{ delay: 0.3 + i * 0.07, duration: 0.6, ease: [0.34, 1.56, 0.64, 1] }}
+                animate={{ height: `${(count / max) * 80}%` }}
+                transition={{ delay: 0.2 + i * 0.04, duration: 0.4, ease: 'easeOut' }}
               />
-            </div>
-            <span style={{ fontSize: 11, color: isToday ? 'var(--primary)' : 'var(--gray-400)', fontWeight: isToday ? 700 : 500 }}>
-              {chartDays[i]}
-            </span>
+            ) : (
+              <div className="week-bar-fill is-empty" />
+            )}
           </div>
-        );
-      })}
-    </div>
+          <span className="week-bar-day">{chartDays[i]}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -102,7 +91,7 @@ export default function MerchandiserDashboard() {
       <div className="dashv2-hero-grid">
         <StatCard label={t('kpis.myVisits')} to={links.visitHistory} value={visitsReport.length} dark delay={0} change={t('kpis.myVisitsHint')} icon={<VisitIcon />} />
         <StatCard label={t('kpis.completedThisWeek')} to={links.visitHistory} value={completedThisWeek} delay={0.06} tone="teal" change={t('kpis.completedThisWeekHint')} icon={<CheckCircleIcon />} />
-        <StatCard label={t('kpis.myScore')} to={links.stockHealth} value={availability} delay={0.12} tone="amber" change={t('kpis.myScoreHint')} icon={<TargetIcon />} />
+        <StatCard label={t('kpis.myScore')} to={links.stockHealth} value={availability} unit="%" delay={0.12} tone="amber" change={t('kpis.myScoreHint')} icon={<TargetIcon />} />
         <StatCard label={t('kpis.myStockouts')} to={links.stockHealth} value={totals.outOfStock} delay={0.18} tone="rose" change={t('kpis.myStockoutsHint')} icon={<AlertIcon />} />
       </div>
 

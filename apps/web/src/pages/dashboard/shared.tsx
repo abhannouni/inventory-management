@@ -63,6 +63,7 @@ export function GreetingHeader({ subtitle }: { subtitle?: string }) {
 export function StatCard({
   label,
   value,
+  unit,
   dark,
   icon,
   delay,
@@ -72,6 +73,8 @@ export function StatCard({
 }: {
   label: string;
   value: number;
+  /** Printed after the number, e.g. "%". */
+  unit?: string;
   dark?: boolean;
   icon: React.ReactNode;
   delay: number;
@@ -91,9 +94,12 @@ export function StatCard({
     >
       <div className={`sc-icon ${tone ? `tone-${tone}` : ''}`}>{icon}</div>
       <div className="sc-label">{label}</div>
-      <div className="sc-value">{displayed}</div>
+      <div className="sc-value">
+        {displayed}
+        {unit && <span className="sc-unit">{unit}</span>}
+      </div>
       {change && <div className="sc-change">{change}</div>}
-      <CardLink to={to} label={`${label}: ${value}`} />
+      <CardLink to={to} label={`${label}: ${value}${unit ?? ''}`} />
     </motion.div>
   );
 }
