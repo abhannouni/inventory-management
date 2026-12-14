@@ -11,6 +11,7 @@ import { BulkAuditDto, BulkAuditItemDto } from './dto/bulk-audit.dto';
 import { CreateAuditItemDto } from './dto/create-audit-item.dto';
 import { FindAuditItemsDto } from './dto/find-audit-items.dto';
 import { UpdateAuditItemDto } from './dto/update-audit-item.dto';
+import { RepeatStockoutsService } from './repeat-stockouts.service';
 
 const ITEM_INCLUDE = {
   product: true,
@@ -19,7 +20,12 @@ const ITEM_INCLUDE = {
 
 @Injectable()
 export class AuditItemsService {
-  constructor(private readonly prisma: PrismaService) {}
+  // `notifyForVisit` is a no-op while the visit is open — checkout raises the
+  // alert then. The calls below cover audits corrected after checkout.
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly repeatStockouts: RepeatStockoutsService,
+  ) {}
 
   async create(dto: CreateAuditItemDto, user: User) {
     const visit = await this.getVisit(dto.visit_id, user);
@@ -28,7 +34,7 @@ export class AuditItemsService {
       visit.store_id,
     );
 
-    return this.prisma.auditItem.create({
+    const created = await this.prisma.auditItem.create({
       data: {
         visit_id: dto.visit_id,
         product_id: dto.product_id,
@@ -42,6 +48,8 @@ export class AuditItemsService {
       },
       include: ITEM_INCLUDE,
     });
+    await this.repeatStockouts.notifyForVisit(visit.id);
+    return created;
   }
 
   async bulk(dto: BulkAuditDto, user: User) {
@@ -68,6 +76,7 @@ export class AuditItemsService {
       ),
     );
 
+    await this.repeatStockouts.notifyForVisit(visit.id);
     return results;
   }
 
@@ -107,7 +116,7 @@ export class AuditItemsService {
     const qty_found = dto.qty_found ?? item.qty_found;
     const variance = qty_found - item.expected_qty;
 
-    return this.prisma.auditItem.update({
+    const updated = await this.prisma.auditItem.update({
       where: { id },
       data: {
         qty_found,
@@ -119,6 +128,8 @@ export class AuditItemsService {
       },
       include: ITEM_INCLUDE,
     });
+    await this.repeatStockouts.notifyForVisit(item.visit_id);
+    return updated;
   }
 
   async remove(id: string, user: User) {

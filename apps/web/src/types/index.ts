@@ -231,7 +231,22 @@ export type NotificationType =
   | 'visit_plan_assigned'
   | 'visit_plan_reminder'
   | 'visit_plan_missing'
-  | 'training_quiz_assigned';
+  | 'training_quiz_assigned'
+  | 'repeat_stockout';
+
+/** A product out of stock on two or more audits in a row at one store. */
+export interface RepeatStockout {
+  store_id: string;
+  store_name: string;
+  store_city: string | null;
+  product_id: string;
+  product_name: string;
+  product_sku: string;
+  streak: number;
+  since: string;
+  last_audit_at: string;
+  last_visit_id: string;
+}
 
 export interface Notification {
   id: string;

@@ -1,5 +1,5 @@
 import { api } from './client';
-import type { AuditItem } from '../types';
+import type { AuditItem, RepeatStockout } from '../types';
 
 export interface AuditItemPayload {
   visit_id: string;
@@ -23,6 +23,7 @@ export interface BulkAuditPayload {
 
 export const auditItemsApi = {
   findAll: (params?: { visit_id?: string }) => api.get<AuditItem[]>('/audit-items', params),
+  repeatStockouts: () => api.get<RepeatStockout[]>('/audit-items/repeat-stockouts'),
   findOne: (id: string) => api.get<AuditItem>(`/audit-items/${id}`),
   create: (payload: AuditItemPayload) => api.post<AuditItem>('/audit-items', payload),
   bulkUpsert: (payload: BulkAuditPayload) => api.post<AuditItem[]>('/audit-items/bulk', payload),

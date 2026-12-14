@@ -7,6 +7,16 @@
     "lowStock": "Low Stock",
     "outOfStock": "Out of Stock"
   },
+  "repeatStockouts": {
+    "title": "Repeated Stockouts",
+    "subtitle": "Products out of stock on at least 2 audits in a row",
+    "streak": "{{audits}} audits in a row",
+    "since": "Since {{date}}",
+    "empty": "No repeated stockouts",
+    "error": "Could not load repeated stockouts",
+    "showAll": "Show all ({{total}})",
+    "showLess": "Show less"
+  },
   "timeTracker": {
     "title": "Time Tracker",
     "activeVisit": "Active Visit",

@@ -36,6 +36,10 @@
       "title": "{{actorName}} has no planned visits for {{month}}/{{year}} yet",
       "body": "Open Visit planning to sort it out."
     },
+    "repeat_stockout": {
+      "title": "Repeated stockout: {{storeName}}",
+      "body": "{{products}} — out of stock on at least 2 audits in a row."
+    },
     "training_quiz_assigned": {
       "title": "New questionnaire: {{quizTitle}}",
       "body": "Tap to start it."

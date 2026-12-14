@@ -36,6 +36,10 @@
       "title": "لا توجد زيارات مخططة لـ {{actorName}} لشهر {{month}}/{{year}}",
       "body": "افتح مخطط الزيارات لمعالجة ذلك."
     },
+    "repeat_stockout": {
+      "title": "نفاد متكرر للمخزون: {{storeName}}",
+      "body": "{{products}} — نفد المخزون في تدقيقين متتاليين على الأقل."
+    },
     "training_quiz_assigned": {
       "title": "استبيان جديد: {{quizTitle}}",
       "body": "اضغط للبدء."

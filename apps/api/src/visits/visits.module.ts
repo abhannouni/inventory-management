@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AuditItemsModule } from '../audit-items/audit-items.module';
 import { AuthModule } from '../auth/auth.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { SettingsModule } from '../settings/settings.module';
@@ -9,7 +10,7 @@ import { VisitsController } from './visits.controller';
 import { VisitsService } from './visits.service';
 
 @Module({
-  imports: [AuthModule, NotificationsModule, SettingsModule],
+  imports: [AuditItemsModule, AuthModule, NotificationsModule, SettingsModule],
   // VisitPlansController first: its `/visits/plans/…` routes must be matched
   // before VisitsController's `/visits/:id`.
   controllers: [VisitPlansController, VisitsController],

@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma, User, UserRole, VisitPlanStatus, VisitStatus } from '@prisma/client';
+import { RepeatStockoutsService } from '../audit-items/repeat-stockouts.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { SettingsService } from '../settings/settings.service';
 import { adminAssignedStoreIds } from '../stores/store-scope';
@@ -66,6 +67,7 @@ export class VisitsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly settings: SettingsService,
+    private readonly repeatStockouts: RepeatStockoutsService,
   ) {}
 
   async checkin(dto: CheckinDto, user: User) {
@@ -313,6 +315,7 @@ export class VisitsService {
       // to `completed` above already marked the planned day as done.
       return result;
     });
+    await this.repeatStockouts.notifyForVisit(updated.id);
     return this.serializeVisit(updated);
   }
 

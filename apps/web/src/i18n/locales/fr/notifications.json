@@ -36,6 +36,10 @@
       "title": "{{actorName}} n'a aucune visite planifiée pour {{month}}/{{year}}",
       "body": "Ouvrez Planning des visites pour régler cela."
     },
+    "repeat_stockout": {
+      "title": "Rupture répétée : {{storeName}}",
+      "body": "{{products}} — en rupture sur au moins 2 audits consécutifs."
+    },
     "training_quiz_assigned": {
       "title": "Nouveau questionnaire : {{quizTitle}}",
       "body": "Appuyez pour le commencer."

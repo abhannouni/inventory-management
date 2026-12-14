@@ -28,13 +28,17 @@ import { BulkAuditDto } from './dto/bulk-audit.dto';
 import { CreateAuditItemDto } from './dto/create-audit-item.dto';
 import { FindAuditItemsDto } from './dto/find-audit-items.dto';
 import { UpdateAuditItemDto } from './dto/update-audit-item.dto';
+import { RepeatStockoutsService } from './repeat-stockouts.service';
 
 @ApiTags('audit-items')
 @ApiBearerAuth()
 @Controller('audit-items')
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 export class AuditItemsController {
-  constructor(private readonly auditItemsService: AuditItemsService) {}
+  constructor(
+    private readonly auditItemsService: AuditItemsService,
+    private readonly repeatStockouts: RepeatStockoutsService,
+  ) {}
 
   @Post()
   @RequirePermissions('audit_items.create')
@@ -50,6 +54,16 @@ export class AuditItemsController {
   })
   bulk(@Body() dto: BulkAuditDto, @CurrentUser() user: User) {
     return this.auditItemsService.bulk(dto, user);
+  }
+
+  // Declared before `:id`, which would otherwise capture this path.
+  @Get('repeat-stockouts')
+  @RequirePermissions('audit_items.read')
+  @ApiOperation({
+    summary: 'Products out of stock on two or more audits in a row (scoped to the stores the caller may see)',
+  })
+  findRepeatStockouts(@CurrentUser() user: User) {
+    return this.repeatStockouts.findAll(user);
   }
 
   @Get()

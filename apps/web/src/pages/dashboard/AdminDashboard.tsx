@@ -22,6 +22,7 @@ import {
   stockoutsByStore,
   visitsTrend,
 } from './metrics';
+import RepeatStockoutsCard from './RepeatStockoutsCard';
 import { useDashboardLinks } from './useDashboardLinks';
 import type { ExportDataset } from '../../utils/export';
 
@@ -103,6 +104,8 @@ export default function AdminDashboard() {
         <StatCard label={t('kpis.teamMembers')} to={links.users} value={usersMeta.total} delay={0.12} tone="violet" change={t('kpis.teamMembersHint')} icon={<UsersIcon />} />
         <StatCard label={t('kpis.availability')} to={links.stockHealth} value={availability} delay={0.18} tone="amber" change={t('kpis.availabilityHint')} icon={<TargetIcon />} />
       </div>
+
+      <RepeatStockoutsCard />
 
       <div className="dashv2-grid-2">
         <ChartCard to={links.stockHealth} title={t('charts.stockHealth.title')} subtitle={t('charts.stockHealth.subtitle')} dataset={stockDataset}

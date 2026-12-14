@@ -11,6 +11,7 @@ import StatusBar from '../../components/charts/StatusBar';
 import { GreetingHeader, StatCard, DashCard, TimeTracker } from './shared';
 import { VisitIcon, CheckCircleIcon, TargetIcon, AlertIcon, CalendarIcon } from './icons';
 import { aggregateStockTotals, availabilityPct, visitsSince, recentVisits } from './metrics';
+import RepeatStockoutsCard from './RepeatStockoutsCard';
 import { useDashboardLinks } from './useDashboardLinks';
 import { formatDate, formatDateOnly } from '../../utils/format';
 
@@ -104,6 +105,8 @@ export default function MerchandiserDashboard() {
         <StatCard label={t('kpis.myScore')} to={links.stockHealth} value={availability} delay={0.12} tone="amber" change={t('kpis.myScoreHint')} icon={<TargetIcon />} />
         <StatCard label={t('kpis.myStockouts')} to={links.stockHealth} value={totals.outOfStock} delay={0.18} tone="rose" change={t('kpis.myStockoutsHint')} icon={<AlertIcon />} />
       </div>
+
+      <RepeatStockoutsCard />
 
       <div className="dashv2-grid-2">
         <DashCard title={t('merchandiser.weeklyTitle')} subtitle={t('merchandiser.weeklySubtitle')} action={{ label: t('recentVisits.seeAll'), to: links.visitHistory }} delay={0.24}>

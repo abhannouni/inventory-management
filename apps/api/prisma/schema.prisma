@@ -108,6 +108,8 @@ enum NotificationType {
   visit_plan_reminder
   visit_plan_missing
   training_quiz_assigned
+  /// A product found out of stock on two audits in a row at the same store.
+  repeat_stockout
 }
 
 /// Whether a training quiz question accepts one answer or several.

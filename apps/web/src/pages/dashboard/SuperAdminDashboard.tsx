@@ -24,6 +24,7 @@ import {
   recentStockoutVisits,
 } from './metrics';
 import { formatDate } from '../../utils/format';
+import RepeatStockoutsCard from './RepeatStockoutsCard';
 import { useDashboardLinks } from './useDashboardLinks';
 import type { ExportDataset } from '../../utils/export';
 import type { VisitReport } from '../../types';
@@ -166,6 +167,8 @@ export default function SuperAdminDashboard() {
           icon={<AlertIcon />}
         />
       </div>
+
+      <RepeatStockoutsCard />
 
       <SectionTitle>{t('superAdmin.sectionTitle')}</SectionTitle>
 

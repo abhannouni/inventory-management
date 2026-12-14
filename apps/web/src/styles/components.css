@@ -3503,7 +3503,12 @@ button.mobile-nav-item {
   background: var(--primary-light);
   color: var(--primary);
 }
+.dashv2-mini-icon.is-danger { background: #fef2f2; color: #dc2626; }
 .dashv2-mini-info { flex: 1; min-width: 0; }
+
+.repeat-stockouts { margin-bottom: 16px; }
+.repeat-stockouts.has-alerts .dashv2-card { border-color: #fecaca; border-inline-start: 4px solid #dc2626; }
+.repeat-stockouts-more { display: block; margin: 12px auto 0; }
 .dashv2-mini-title {
   font-size: 12.5px;
   font-weight: 600;

@@ -23,6 +23,7 @@ import {
   recentVisits,
 } from './metrics';
 import { formatDate, formatDateOnly } from '../../utils/format';
+import RepeatStockoutsCard from './RepeatStockoutsCard';
 import { useDashboardLinks } from './useDashboardLinks';
 import type { ExportDataset } from '../../utils/export';
 
@@ -95,6 +96,8 @@ export default function SupervisorDashboard() {
         <StatCard label={t('kpis.availability')} to={links.stockHealth} value={availability} delay={0.12} tone="amber" change={t('kpis.availabilityHint')} icon={<TargetIcon />} />
         <StatCard label={t('kpis.openIssues')} to={links.stockHealth} value={totals.outOfStock} delay={0.18} tone="rose" change={t('kpis.openIssuesHint')} icon={<AlertIcon />} />
       </div>
+
+      <RepeatStockoutsCard />
 
       <div className="dashv2-grid-2">
         <ChartCard to={links.stockHealth} title={t('charts.stockHealth.title')} subtitle={t('charts.stockHealth.myStoresSubtitle')} dataset={stockDataset}

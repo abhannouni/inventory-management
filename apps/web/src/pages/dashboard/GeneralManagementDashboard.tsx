@@ -23,6 +23,7 @@ import {
   recentVisits,
 } from './metrics';
 import { formatDate } from '../../utils/format';
+import RepeatStockoutsCard from './RepeatStockoutsCard';
 import { useDashboardLinks } from './useDashboardLinks';
 import type { ExportDataset } from '../../utils/export';
 
@@ -114,6 +115,8 @@ export default function GeneralManagementDashboard() {
         />
         <StatTile label={t('kpis.sellOutUnits')} to={links.sellOut} value={sellOutUnits} />
       </div>
+
+      <RepeatStockoutsCard />
 
       <div className="dashv2-grid-2">
         <ChartCard to={links.stockHealth} title={t('charts.stockHealth.title')} subtitle={t('charts.stockHealth.subtitle')} dataset={stockDataset}

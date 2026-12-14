@@ -7,6 +7,16 @@
     "lowStock": "Stock faible",
     "outOfStock": "Rupture de stock"
   },
+  "repeatStockouts": {
+    "title": "Ruptures répétées",
+    "subtitle": "Produits en rupture sur au moins 2 audits consécutifs",
+    "streak": "{{audits}} audits de suite",
+    "since": "Depuis le {{date}}",
+    "empty": "Aucune rupture répétée",
+    "error": "Impossible de charger les ruptures répétées",
+    "showAll": "Voir tout ({{total}})",
+    "showLess": "Réduire"
+  },
   "timeTracker": {
     "title": "Chronomètre",
     "activeVisit": "Visite en cours",
