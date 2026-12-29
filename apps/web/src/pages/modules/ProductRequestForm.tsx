@@ -7,7 +7,7 @@ import { uploadApi } from '../../api/upload.api';
 import Input from '../../components/ui/Input';
 import Select from '../../components/ui/Select';
 import Button from '../../components/ui/Button';
-import CameraCapture from '../visits/CameraCapture';
+import { usePhotoCapture } from '../visits/usePhotoCapture';
 import type { CreateProductRequestPayload } from '../../api/product-requests.api';
 import type { ProductRequest, Store } from '../../types';
 
@@ -39,7 +39,6 @@ export default function ProductRequestForm({ stores, initialData, onSubmit, onCa
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [cameraOpen, setCameraOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { dispatch(fetchProducts()); }, [dispatch]);
@@ -102,10 +101,7 @@ export default function ProductRequestForm({ stores, initialData, onSubmit, onCa
     e.target.value = '';
   };
 
-  const handleCameraCapture = (file: File) => {
-    setCameraOpen(false);
-    uploadFiles([file]);
-  };
+  const camera = usePhotoCapture((file) => uploadFiles([file]));
 
   const removeImage = (index: number) => {
     setImages((prev) => prev.filter((_, i) => i !== index));
@@ -198,7 +194,7 @@ export default function ProductRequestForm({ stores, initialData, onSubmit, onCa
         <input ref={fileRef} type="file" accept="image/jpeg,image/jpg,image/png,image/webp" multiple style={{ display: 'none' }} onChange={handleFileChange} />
         {errors.images && <p className="form-error">{errors.images}</p>}
         {images.length < MAX_PHOTOS && (
-          <Button type="button" variant="outline" size="sm" style={{ marginTop: 8 }} onClick={() => setCameraOpen(true)} disabled={uploading}>
+          <Button type="button" variant="outline" size="sm" style={{ marginTop: 8 }} onClick={() => camera.open()} disabled={uploading}>
             {t('fields.takePhoto')}
           </Button>
         )}
@@ -209,7 +205,7 @@ export default function ProductRequestForm({ stores, initialData, onSubmit, onCa
         <Button type="submit" loading={loading} disabled={uploading}>{initialData ? tCommon('actions.update') : tCommon('actions.create')}</Button>
       </div>
 
-      {cameraOpen && <CameraCapture onCapture={handleCameraCapture} onClose={() => setCameraOpen(false)} />}
+      {camera.element}
     </form>
   );
 }
